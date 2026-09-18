@@ -1,0 +1,46 @@
+export type Tool = {
+  name: string;
+  slug: string;
+  description: string;
+  category: string;
+  isLive: boolean;
+};
+
+export const tools: Tool[] = [
+  {
+    name: "Percentage Calculator",
+    slug: "/percentage-calculator",
+    description:
+      "Calculate percentages, percentage change, and percentage difference.",
+    category: "Calculators",
+    isLive: true,
+  },
+  {
+    name: "Discount Calculator",
+    slug: "/discount-calculator",
+    description: "Calculate sale price, discount amount, and savings.",
+    category: "Calculators",
+    isLive: true,
+  },
+  {
+    name: "Age Calculator",
+    slug: "/age-calculator",
+    description: "Calculate exact age in years, months, and days.",
+    category: "Date & Time",
+    isLive: true,
+  },
+  {
+    name: "GST Calculator",
+    slug: "/gst-calculator",
+    description: "Add or remove GST from any amount.",
+    category: "Finance",
+    isLive: true,
+  },
+  {
+    name: "EMI Calculator",
+    slug: "/emi-calculator",
+    description: "Calculate monthly loan EMI and total interest.",
+    category: "Finance",
+    isLive: true,
+  },
+];
