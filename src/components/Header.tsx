@@ -9,13 +9,12 @@ export default function Header() {
         <Link
           href="/"
           className="flex shrink-0 items-center"
-          aria-label="Tool Null home"
+          aria-label={`${siteConfig.name} home`}
         >
           <Image
             src="/toolnull-logo-v2.png"
-            alt="Tool Null"
+            alt={siteConfig.name}
             width={180}
-            
             height={60}
             priority
             className="h-auto w-[150px] sm:w-[170px]"

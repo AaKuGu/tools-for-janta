@@ -8,8 +8,12 @@ export default function Footer() {
         <div className="flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
-              <span className="text-[var(--accent-green)]">ToolsFor</span>
-              <span className="text-[var(--brand)]">Janta</span>
+              <span className="text-[var(--accent-green)]">
+                {siteConfig.nameParts[0]}
+              </span>
+              <span className="text-[var(--brand)]">
+                {siteConfig.nameParts[1]}
+              </span>
             </p>
 
             <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">
