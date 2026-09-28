@@ -15,6 +15,7 @@ export default function Header() {
             src="/toolnull-logo.png"
             alt="Tool Null"
             width={180}
+            
             height={60}
             priority
             className="h-auto w-[150px] sm:w-[170px]"
