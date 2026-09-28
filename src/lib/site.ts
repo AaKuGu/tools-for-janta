@@ -2,8 +2,8 @@ export const siteConfig = {
   name: "Tool Null",
   // Split for two-tone brand styling in Header/Footer, keep in sync with `name`.
   nameParts: ["Tool", "Null"],
-  domain: "toolnull.com",
-  url: "https://toolnull.com",
+  domain: "www.toolnull.com",
+  url: "https://www.toolnull.com",
   tagline: "Simple online tools that just work.",
   description:
     "Free online calculators, converters, image tools, text tools, and useful everyday utilities.",
