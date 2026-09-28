@@ -12,7 +12,7 @@ export default function Header() {
           aria-label="Tool Null home"
         >
           <Image
-            src="/toolnull-logo.png"
+            src="/toolnull-logo-v2.png"
             alt="Tool Null"
             width={180}
             
