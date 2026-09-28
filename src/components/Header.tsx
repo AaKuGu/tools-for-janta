@@ -7,19 +7,19 @@ export default function Header() {
     <header className="border-b border-[var(--border)] bg-[var(--surface)]">
       <div className="mx-auto flex max-w-[var(--site-width)] items-center justify-between px-4 py-5">
         <Link
-  href="/"
-  className="flex shrink-0 items-center"
-  aria-label="ToolNull home"
->
-  <Image
-    src="/toolnull-logo.png"
-    alt="ToolNull"
-    width={180}
-    height={60}
-    priority
-    className="h-auto w-[150px] sm:w-[170px]"
-  />
-</Link>
+          href="/"
+          className="flex shrink-0 items-center"
+          aria-label="Tool Null home"
+        >
+          <Image
+            src="/toolnull-logo.png"
+            alt="Tool Null"
+            width={180}
+            height={60}
+            priority
+            className="h-auto w-[150px] sm:w-[170px]"
+          />
+        </Link>
 
         <nav className="flex items-center gap-5 sm:gap-8">
           {/* <Link

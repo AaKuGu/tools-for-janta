@@ -3,10 +3,10 @@ import type { Metadata } from "next";
 import ContactForm from "./ContactForm";
 
 export const metadata: Metadata = {
-  title: "Contact ToolsForJanta",
+  title: "Contact Tool Null",
 
   description:
-    "Contact ToolsForJanta to report a problem, suggest a new tool, or share feedback.",
+    "Contact Tool Null to report a problem, suggest a new tool, or share feedback.",
 
   alternates: {
     canonical: "/contact",
