@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: "Discount Calculator - Calculate Sale Price & Savings",
 
   description:
-    "Free discount calculator to calculate final sale price, discount amount, extra discounts, tax, and total savings.",
+    "Free discount calculator to calculate final price, savings, and effective discount using percentage or fixed-amount discounts.",
 
   alternates: {
     canonical: "/discount-calculator",
@@ -17,14 +17,14 @@ export const metadata: Metadata = {
 
 const discountFAQs = [
   {
-    question: "How do I calculate a discount?",
+    question: "How do I calculate a percentage discount?",
     answer:
-      "Multiply the original price by the discount percentage and divide by 100. Subtract that discount amount from the original price to get the sale price.",
+      "Multiply the original price by the discount percentage and divide by 100. Subtract that discount amount from the original price to get the final price.",
   },
   {
-    question: "How do multiple discounts work?",
+    question: "How do I calculate a fixed discount?",
     answer:
-      "Multiple discounts are usually applied one after another, not added together. For example, 20% off followed by 10% off is not the same as a single 30% discount.",
+      "Subtract the fixed discount amount directly from the original price. For example, 200 off 1,000 gives a final price of 800.",
   },
   {
     question: "What is 20% off 1,000?",
@@ -32,9 +32,9 @@ const discountFAQs = [
       "20% of 1,000 is 200, so the final price after the discount is 800.",
   },
   {
-    question: "Is tax calculated before or after the discount?",
+    question: "What is an effective discount?",
     answer:
-      "In this calculator, tax is applied after the discounts. Actual tax rules may vary depending on the location and type of transaction.",
+      "Effective discount shows how much of the original price you actually saved, expressed as a percentage.",
   },
 ];
 
@@ -44,8 +44,8 @@ export default function DiscountCalculatorPage() {
       <h1 className="page-title">Discount Calculator</h1>
 
       <p className="page-description">
-        Calculate the final sale price, discount amount, extra discount, tax,
-        and total savings.
+        Calculate the final price, total savings, and effective discount using
+        either a percentage discount or a fixed discount amount.
       </p>
 
       <div className="mt-8">
@@ -53,10 +53,12 @@ export default function DiscountCalculatorPage() {
       </div>
 
       <section className="section">
-        <h2 className="section-title">How to calculate a discount</h2>
+        <h2 className="section-title">
+          How to calculate a percentage discount
+        </h2>
 
         <p className="body-copy">
-          To calculate the discount amount, multiply the original price by the
+          To calculate a percentage discount, multiply the original price by the
           discount percentage and divide by 100.
         </p>
 
@@ -65,30 +67,30 @@ export default function DiscountCalculatorPage() {
         </div>
 
         <div className="formula-box">
-          Sale price = Original price − Discount amount
+          Final price = Original price − Discount amount
         </div>
       </section>
 
       <section className="section">
-        <h2 className="section-title">How multiple discounts work</h2>
+        <h2 className="section-title">How to calculate a fixed discount</h2>
 
         <p className="body-copy">
-          When two discounts are applied, the second discount is calculated from
-          the already discounted price rather than from the original price.
+          A fixed discount is a specific amount that is subtracted directly from
+          the original price.
         </p>
 
         <div className="formula-box">
-          Price after first discount = Original price × (1 − Discount 1 ÷ 100)
+          Final price = Original price − Fixed discount
         </div>
 
-        <div className="formula-box">
-          Final discounted price = Price after first discount × (1 − Discount 2
-          ÷ 100)
-        </div>
+        <p className="body-copy">
+          For example, if an item costs 1,000 and the fixed discount is 200, the
+          final price is 800.
+        </p>
       </section>
 
       <section className="section">
-        <h2 className="section-title">Discount example</h2>
+        <h2 className="section-title">Percentage discount example</h2>
 
         <div className="example-box">
           <p>
@@ -98,50 +100,42 @@ export default function DiscountCalculatorPage() {
 
           <p className="body-copy">Discount amount = 1,000 × 20 ÷ 100 = 200</p>
 
-          <p className="body-copy">Sale price = 1,000 − 200 = 800</p>
+          <p className="body-copy">Final price = 1,000 − 200 = 800</p>
 
-          <p className="mt-4 font-semibold">Final price: 800</p>
+          <p className="mt-4 font-semibold">You save 200 and pay 800.</p>
         </div>
       </section>
 
       <section className="section">
-        <h2 className="section-title">Example with an extra discount</h2>
+        <h2 className="section-title">Fixed discount example</h2>
 
         <div className="example-box">
           <p>
-            Suppose an item costs <strong>1,000</strong>, has a{" "}
-            <strong>20% discount</strong>, followed by an additional{" "}
-            <strong>10% discount</strong>.
+            Suppose an item costs <strong>1,500</strong> and you receive a fixed
+            discount of <strong>300</strong>.
           </p>
 
-          <p className="body-copy">
-            Price after 20% discount = 1,000 − 200 = 800
-          </p>
+          <p className="body-copy">Final price = 1,500 − 300 = 1,200</p>
 
-          <p className="body-copy">Extra discount = 800 × 10 ÷ 100 = 80</p>
-
-          <p className="body-copy">Final price = 800 − 80 = 720</p>
-
-          <p className="mt-4 font-semibold">
-            Final price after both discounts: 720
-          </p>
+          <p className="mt-4 font-semibold">You save 300 and pay 1,200.</p>
         </div>
       </section>
 
       <section className="section">
-        <h2 className="section-title">
-          Difference between discount and total savings
-        </h2>
+        <h2 className="section-title">What is effective discount?</h2>
 
         <p className="body-copy">
-          The discount amount is the money saved from the main discount. If an
-          extra discount is also applied, total savings include both discount
-          amounts.
+          Effective discount tells you what percentage of the original price you
+          actually saved.
         </p>
 
+        <div className="formula-box">
+          Effective discount = Savings ÷ Original price × 100
+        </div>
+
         <p className="body-copy">
-          Tax does not reduce the discount itself. It is added after the
-          discounted price in this calculator.
+          This is especially useful when you use a fixed discount amount and
+          want to know its equivalent percentage.
         </p>
       </section>
 
