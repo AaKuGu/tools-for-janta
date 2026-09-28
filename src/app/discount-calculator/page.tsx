@@ -1,18 +1,42 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import FAQSection from "@/components/FAQSection";
 import DiscountCalculator from "./DiscountCalculator";
 
 export const metadata: Metadata = {
   title: "Discount Calculator - Calculate Sale Price & Savings",
 
   description:
-    "Free discount calculator to calculate sale price, total savings, extra discounts, and tax after discount.",
+    "Free discount calculator to calculate final sale price, discount amount, extra discounts, tax, and total savings.",
 
   alternates: {
     canonical: "/discount-calculator",
   },
 };
+
+const discountFAQs = [
+  {
+    question: "How do I calculate a discount?",
+    answer:
+      "Multiply the original price by the discount percentage and divide by 100. Subtract that discount amount from the original price to get the sale price.",
+  },
+  {
+    question: "How do multiple discounts work?",
+    answer:
+      "Multiple discounts are usually applied one after another, not added together. For example, 20% off followed by 10% off is not the same as a single 30% discount.",
+  },
+  {
+    question: "What is 20% off 1,000?",
+    answer:
+      "20% of 1,000 is 200, so the final price after the discount is 800.",
+  },
+  {
+    question: "Is tax calculated before or after the discount?",
+    answer:
+      "In this calculator, tax is applied after the discounts. Actual tax rules may vary depending on the location and type of transaction.",
+  },
+];
 
 export default function DiscountCalculatorPage() {
   return (
@@ -20,8 +44,8 @@ export default function DiscountCalculatorPage() {
       <h1 className="page-title">Discount Calculator</h1>
 
       <p className="page-description">
-        Calculate the final price after a discount, see how much you save, apply
-        an extra discount, and optionally include tax.
+        Calculate the final sale price, discount amount, extra discount, tax,
+        and total savings.
       </p>
 
       <div className="mt-8">
@@ -32,16 +56,34 @@ export default function DiscountCalculatorPage() {
         <h2 className="section-title">How to calculate a discount</h2>
 
         <p className="body-copy">
-          Multiply the original price by the discount percentage and divide by
-          100 to find the discount amount.
+          To calculate the discount amount, multiply the original price by the
+          discount percentage and divide by 100.
         </p>
 
         <div className="formula-box">
-          Discount amount = Original price × Discount % ÷ 100
+          Discount amount = Original price × Discount percentage ÷ 100
         </div>
 
         <div className="formula-box">
-          Final price = Original price − Discount amount
+          Sale price = Original price − Discount amount
+        </div>
+      </section>
+
+      <section className="section">
+        <h2 className="section-title">How multiple discounts work</h2>
+
+        <p className="body-copy">
+          When two discounts are applied, the second discount is calculated from
+          the already discounted price rather than from the original price.
+        </p>
+
+        <div className="formula-box">
+          Price after first discount = Original price × (1 − Discount 1 ÷ 100)
+        </div>
+
+        <div className="formula-box">
+          Final discounted price = Price after first discount × (1 − Discount 2
+          ÷ 100)
         </div>
       </section>
 
@@ -50,79 +92,60 @@ export default function DiscountCalculatorPage() {
 
         <div className="example-box">
           <p>
-            Suppose a product costs <strong>2,000</strong> and has a{" "}
-            <strong>25% discount</strong>.
+            Suppose an item costs <strong>1,000</strong> and has a{" "}
+            <strong>20% discount</strong>.
           </p>
 
-          <p className="body-copy">25% of 2,000 = 500</p>
+          <p className="body-copy">Discount amount = 1,000 × 20 ÷ 100 = 200</p>
 
-          <p className="body-copy">2,000 − 500 = 1,500</p>
+          <p className="body-copy">Sale price = 1,000 − 200 = 800</p>
 
-          <p className="mt-4 font-semibold">Final price: 1,500</p>
-
-          <p className="mt-1 font-semibold">Savings: 500</p>
+          <p className="mt-4 font-semibold">Final price: 800</p>
         </div>
       </section>
 
       <section className="section">
-        <h2 className="section-title">How does an extra discount work?</h2>
-
-        <p className="body-copy">
-          Multiple discounts are usually applied one after another instead of
-          simply being added together.
-        </p>
+        <h2 className="section-title">Example with an extra discount</h2>
 
         <div className="example-box">
-          <p>Original price: 1,000</p>
-          <p className="mt-2">After 20% discount: 800</p>
-          <p className="mt-2">After another 10% discount: 720</p>
+          <p>
+            Suppose an item costs <strong>1,000</strong>, has a{" "}
+            <strong>20% discount</strong>, followed by an additional{" "}
+            <strong>10% discount</strong>.
+          </p>
 
-          <p className="mt-4 font-semibold">Effective discount: 28%</p>
+          <p className="body-copy">
+            Price after 20% discount = 1,000 − 200 = 800
+          </p>
+
+          <p className="body-copy">Extra discount = 800 × 10 ÷ 100 = 80</p>
+
+          <p className="body-copy">Final price = 800 − 80 = 720</p>
+
+          <p className="mt-4 font-semibold">
+            Final price after both discounts: 720
+          </p>
         </div>
       </section>
 
       <section className="section">
-        <h2 className="section-title">Frequently asked questions</h2>
+        <h2 className="section-title">
+          Difference between discount and total savings
+        </h2>
 
-        <div className="mt-6 space-y-8">
-          <div>
-            <h3 className="font-semibold">How do I calculate 20% off?</h3>
+        <p className="body-copy">
+          The discount amount is the money saved from the main discount. If an
+          extra discount is also applied, total savings include both discount
+          amounts.
+        </p>
 
-            <p className="body-copy">
-              Multiply the original price by 0.20 to find the discount amount,
-              then subtract it from the original price.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="font-semibold">What is 25% off 2,000?</h3>
-
-            <p className="body-copy">
-              25% of 2,000 is 500, so the final price is 1,500.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="font-semibold">Are two discounts added together?</h3>
-
-            <p className="body-copy">
-              Usually no. Sequential discounts are applied one after another to
-              the already reduced price.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="font-semibold">
-              Is tax calculated before or after a discount?
-            </h3>
-
-            <p className="body-copy">
-              Tax treatment depends on local rules. This calculator applies tax
-              after the discount to estimate the final payable amount.
-            </p>
-          </div>
-        </div>
+        <p className="body-copy">
+          Tax does not reduce the discount itself. It is added after the
+          discounted price in this calculator.
+        </p>
       </section>
+
+      <FAQSection items={discountFAQs} />
 
       <section className="section-divider">
         <h2 className="section-title">Related tools</h2>
@@ -137,11 +160,11 @@ export default function DiscountCalculatorPage() {
             </p>
           </Link>
 
-          <Link href="/age-calculator" className="tool-link-card">
-            <p className="tool-link-title">Age Calculator</p>
+          <Link href="/gst-calculator" className="tool-link-card">
+            <p className="tool-link-title">GST Calculator</p>
 
             <p className="tool-link-description">
-              Calculate exact age in years, months, and days.
+              Add or remove GST from any amount.
             </p>
           </Link>
         </div>

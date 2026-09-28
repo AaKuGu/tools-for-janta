@@ -2,195 +2,314 @@
 
 import { useMemo, useState } from "react";
 
-type AgeResult = {
-  years: number;
-  months: number;
-  days: number;
-  totalMonths: number;
-  totalWeeks: number;
-  totalDays: number;
-  nextBirthdayDays: number;
+import CalculatorShell from "@/components/calculator/CalculatorShell";
+import DateInput from "@/components/calculator/DateInput";
+import ResultExplainer from "@/components/calculator/ResultExplainer";
+
+type DateParts = {
+  year: number;
+  month: number;
+  day: number;
 };
 
-function parseDate(value: string) {
+function getTodayString() {
+  const today = new Date();
+
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function parseDate(value: string): DateParts | null {
   if (!value) return null;
 
-  const [year, month, day] = value.split("-").map(Number);
+  const parts = value.split("-");
 
-  if (!year || !month || !day) return null;
-
-  return new Date(Date.UTC(year, month - 1, day, 12));
-}
-
-function daysBetween(start: Date, end: Date) {
-  const millisecondsPerDay = 1000 * 60 * 60 * 24;
-
-  return Math.floor((end.getTime() - start.getTime()) / millisecondsPerDay);
-}
-
-function calculateAge(birthDate: Date, targetDate: Date): AgeResult | null {
-  if (birthDate > targetDate) return null;
-
-  let years = targetDate.getUTCFullYear() - birthDate.getUTCFullYear();
-
-  let months = targetDate.getUTCMonth() - birthDate.getUTCMonth();
-
-  let days = targetDate.getUTCDate() - birthDate.getUTCDate();
-
-  if (days < 0) {
-    months--;
-
-    const previousMonthLastDay = new Date(
-      Date.UTC(targetDate.getUTCFullYear(), targetDate.getUTCMonth(), 0),
-    ).getUTCDate();
-
-    days += previousMonthLastDay;
+  if (parts.length !== 3) {
+    return null;
   }
 
-  if (months < 0) {
-    years--;
-    months += 12;
+  const year = Number(parts[0]);
+  const month = Number(parts[1]);
+  const day = Number(parts[2]);
+
+  if (
+    !Number.isInteger(year) ||
+    !Number.isInteger(month) ||
+    !Number.isInteger(day)
+  ) {
+    return null;
   }
 
-  const totalDays = daysBetween(birthDate, targetDate);
-  const totalWeeks = Math.floor(totalDays / 7);
+  return {
+    year,
+    month,
+    day,
+  };
+}
+
+function daysInMonth(year: number, month: number) {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+function compareDates(a: DateParts, b: DateParts) {
+  if (a.year !== b.year) {
+    return a.year - b.year;
+  }
+
+  if (a.month !== b.month) {
+    return a.month - b.month;
+  }
+
+  return a.day - b.day;
+}
+
+function addToBirthDate(
+  birth: DateParts,
+  years: number,
+  months: number,
+): DateParts {
+  const totalMonths = birth.month - 1 + years * 12 + months;
+
+  const year = birth.year + Math.floor(totalMonths / 12);
+
+  const monthIndex = ((totalMonths % 12) + 12) % 12;
+
+  const month = monthIndex + 1;
+
+  const day = Math.min(birth.day, daysInMonth(year, month));
+
+  return {
+    year,
+    month,
+    day,
+  };
+}
+
+function differenceInDays(from: DateParts, to: DateParts) {
+  const start = Date.UTC(from.year, from.month - 1, from.day);
+
+  const end = Date.UTC(to.year, to.month - 1, to.day);
+
+  return Math.floor((end - start) / 86_400_000);
+}
+
+function formatNumber(value: number) {
+  return value.toLocaleString();
+}
+
+function formatReadableDate(date: DateParts) {
+  const utcDate = new Date(Date.UTC(date.year, date.month - 1, date.day));
+
+  return utcDate.toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+function calculateAge(birth: DateParts, target: DateParts) {
+  if (compareDates(birth, target) > 0) {
+    return null;
+  }
+
+  let years = target.year - birth.year;
+
+  let yearCandidate = addToBirthDate(birth, years, 0);
+
+  if (compareDates(yearCandidate, target) > 0) {
+    years -= 1;
+
+    yearCandidate = addToBirthDate(birth, years, 0);
+  }
+
+  let months = 0;
+
+  while (months < 11) {
+    const nextCandidate = addToBirthDate(birth, years, months + 1);
+
+    if (compareDates(nextCandidate, target) <= 0) {
+      months += 1;
+    } else {
+      break;
+    }
+  }
+
+  const monthCandidate = addToBirthDate(birth, years, months);
+
+  const days = differenceInDays(monthCandidate, target);
+
+  const totalDays = differenceInDays(birth, target);
+
   const totalMonths = years * 12 + months;
-
-  let nextBirthdayYear = targetDate.getUTCFullYear();
-
-  let nextBirthday = new Date(
-    Date.UTC(
-      nextBirthdayYear,
-      birthDate.getUTCMonth(),
-      birthDate.getUTCDate(),
-      12,
-    ),
-  );
-
-  if (nextBirthday < targetDate) {
-    nextBirthdayYear++;
-
-    nextBirthday = new Date(
-      Date.UTC(
-        nextBirthdayYear,
-        birthDate.getUTCMonth(),
-        birthDate.getUTCDate(),
-        12,
-      ),
-    );
-  }
-
-  const nextBirthdayDays = daysBetween(targetDate, nextBirthday);
 
   return {
     years,
     months,
     days,
-    totalMonths,
-    totalWeeks,
     totalDays,
-    nextBirthdayDays,
+    totalMonths,
   };
 }
 
-function getTodayString() {
-  const now = new Date();
-
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
-}
-
 export default function AgeCalculator() {
-  const [birthDate, setBirthDate] = useState("2000-01-01");
-  const [targetDate, setTargetDate] = useState(getTodayString());
+  const today = getTodayString();
 
-  const result = useMemo(() => {
+  const [birthDate, setBirthDate] = useState("2000-01-01");
+
+  const [targetDate, setTargetDate] = useState(today);
+
+  const calculation = useMemo(() => {
     const birth = parseDate(birthDate);
     const target = parseDate(targetDate);
 
-    if (!birth || !target) return null;
+    if (!birth || !target) {
+      return null;
+    }
 
-    return calculateAge(birth, target);
+    const age = calculateAge(birth, target);
+
+    if (!age) {
+      return null;
+    }
+
+    return {
+      ...age,
+      birth,
+      target,
+    };
   }, [birthDate, targetDate]);
 
+  const birthIsAfterTarget = useMemo(() => {
+    const birth = parseDate(birthDate);
+    const target = parseDate(targetDate);
+
+    if (!birth || !target) {
+      return false;
+    }
+
+    return compareDates(birth, target) > 0;
+  }, [birthDate, targetDate]);
+
+  const ageResult = calculation
+    ? `${calculation.years} years, ${calculation.months} months, ${calculation.days} days`
+    : "—";
+
+  const formula =
+    calculation === null
+      ? undefined
+      : `${formatReadableDate(calculation.birth)} → ${formatReadableDate(
+          calculation.target,
+        )}`;
+
+  const explanation =
+    calculation === null
+      ? birthIsAfterTarget
+        ? "The date of birth must be earlier than the date you are calculating the age on."
+        : "Choose a valid date of birth and calculation date."
+      : `Someone born on ${formatReadableDate(
+          calculation.birth,
+        )} is ${calculation.years} years, ${calculation.months} months, and ${calculation.days} days old on ${formatReadableDate(
+          calculation.target,
+        )}.`;
+
   return (
-    <section className="tool-card">
-      <div className="tool-grid tool-grid-2">
-        <label className="tool-label">
-          <span>Date of birth</span>
+    <div>
+      <CalculatorShell
+        explainer={
+          <ResultExplainer
+            title="Exact age"
+            result={ageResult}
+            formula={formula}
+            explanation={explanation}
+          >
+            {calculation && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="bg-[var(--surface)] p-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                    Total months
+                  </p>
 
-          <input
-            type="date"
-            value={birthDate}
-            onChange={(e) => setBirthDate(e.target.value)}
-            className="tool-input"
-          />
-        </label>
+                  <p className="mt-2 text-xl font-bold text-[var(--text-primary)]">
+                    {formatNumber(calculation.totalMonths)}
+                  </p>
+                </div>
 
-        <label className="tool-label">
-          <span>Calculate age on</span>
+                <div className="bg-[var(--surface)] p-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                    Total days
+                  </p>
 
-          <input
-            type="date"
-            value={targetDate}
-            onChange={(e) => setTargetDate(e.target.value)}
-            className="tool-input"
-          />
-        </label>
-      </div>
+                  <p className="mt-2 text-xl font-bold text-[var(--text-primary)]">
+                    {formatNumber(calculation.totalDays)}
+                  </p>
+                </div>
+              </div>
+            )}
+          </ResultExplainer>
+        }
+      >
+        <p className="mb-7 text-sm leading-6 text-[var(--text-secondary)]">
+          Enter your date of birth and the date you want to calculate your age
+          on.
+        </p>
 
-      {!result ? (
-        <div className="result-box">
-          <p className="result-description">
-            Enter a valid date of birth that is not later than the calculation
-            date.
-          </p>
-        </div>
-      ) : (
-        <>
-          <div className="result-box">
-            <p className="result-label">Your exact age</p>
+        <div className="space-y-7">
+          {/* DATE OF BIRTH */}
+          <div>
+            <label className="mb-2 block text-sm font-semibold text-[var(--text-primary)]">
+              Date of birth
+            </label>
 
-            <p className="result-value">
-              {result.years} years, {result.months} months, {result.days} days
+            <DateInput
+              value={birthDate}
+              onChange={setBirthDate}
+              max={targetDate}
+            />
+          </div>
+
+          {/* AGE ON DATE */}
+          <div>
+            <label className="mb-2 block text-sm font-semibold text-[var(--text-primary)]">
+              Calculate age on
+            </label>
+
+            <DateInput
+              value={targetDate}
+              onChange={setTargetDate}
+              min={birthDate}
+            />
+
+            <button
+              type="button"
+              onClick={() => setTargetDate(today)}
+              className="
+                ml-0 mt-3
+                border border-[var(--border)]
+                bg-white
+                px-4 py-2
+                text-sm font-semibold
+                text-[var(--text-primary)]
+                transition-all duration-200
+                hover:border-[var(--brand)]
+                hover:text-[var(--brand)]
+                sm:ml-3 sm:mt-0
+              "
+            >
+              Today
+            </button>
+          </div>
+
+          {birthIsAfterTarget && (
+            <p className="text-sm font-medium text-[var(--danger)]">
+              Date of birth cannot be after the calculation date.
             </p>
-          </div>
-
-          <div className="tool-grid tool-grid-2 mt-5">
-            <div className="info-card">
-              <p className="result-label">Total months</p>
-              <p className="mt-1 text-2xl font-semibold">
-                {result.totalMonths.toLocaleString()}
-              </p>
-            </div>
-
-            <div className="info-card">
-              <p className="result-label">Total weeks</p>
-              <p className="mt-1 text-2xl font-semibold">
-                {result.totalWeeks.toLocaleString()}
-              </p>
-            </div>
-
-            <div className="info-card">
-              <p className="result-label">Total days</p>
-              <p className="mt-1 text-2xl font-semibold">
-                {result.totalDays.toLocaleString()}
-              </p>
-            </div>
-
-            <div className="info-card">
-              <p className="result-label">Days until next birthday</p>
-
-              <p className="mt-1 text-2xl font-semibold">
-                {result.nextBirthdayDays.toLocaleString()}
-              </p>
-            </div>
-          </div>
-        </>
-      )}
-    </section>
+          )}
+        </div>
+      </CalculatorShell>
+    </div>
   );
 }

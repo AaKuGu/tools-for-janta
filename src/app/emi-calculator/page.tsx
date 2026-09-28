@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import FAQSection from "@/components/FAQSection";
 import EMICalculator from "./EMICalculator";
 
 export const metadata: Metadata = {
@@ -13,6 +14,29 @@ export const metadata: Metadata = {
     canonical: "/emi-calculator",
   },
 };
+
+const emiFAQs = [
+  {
+    question: "What is EMI?",
+    answer:
+      "EMI is the fixed monthly payment made toward repaying a loan, including both principal and interest.",
+  },
+  {
+    question: "Does a longer loan tenure reduce EMI?",
+    answer:
+      "Usually yes. A longer tenure spreads repayment across more months, which lowers the monthly EMI but may increase the total interest paid.",
+  },
+  {
+    question: "Can EMI be calculated with 0% interest?",
+    answer:
+      "Yes. With zero interest, the loan amount is simply divided by the number of monthly payments.",
+  },
+  {
+    question: "Does this calculator include processing fees?",
+    answer:
+      "No. This calculator estimates EMI using the loan amount, interest rate, and tenure only. Processing fees, insurance, taxes, and other charges are not included.",
+  },
+];
 
 export default function EMICalculatorPage() {
   return (
@@ -60,70 +84,49 @@ export default function EMICalculatorPage() {
           <p className="body-copy">
             Your monthly EMI will be approximately 10,624.
           </p>
+
+          <p className="mt-4 font-semibold">
+            Estimated monthly EMI: about 10,624
+          </p>
         </div>
       </section>
 
       <section className="section">
         <h2 className="section-title">What affects your EMI?</h2>
 
-        <p className="body-copy">
-          A higher loan amount increases your EMI. A higher interest rate also
-          increases both the EMI and total interest paid.
-        </p>
-
-        <p className="body-copy">
-          A longer tenure usually lowers the monthly EMI, but it can increase
-          the total interest paid over the life of the loan.
-        </p>
-      </section>
-
-      <section className="section">
-        <h2 className="section-title">Frequently asked questions</h2>
-
-        <div className="mt-6 space-y-8">
+        <div className="mt-6 space-y-6">
           <div>
-            <h3 className="font-semibold">What is EMI?</h3>
+            <h3 className="font-semibold">Loan amount</h3>
 
             <p className="body-copy">
-              EMI is the fixed monthly payment made toward repaying a loan,
-              including both principal and interest.
+              A higher loan amount generally results in a higher monthly EMI,
+              assuming the interest rate and tenure stay the same.
             </p>
           </div>
 
           <div>
-            <h3 className="font-semibold">
-              Does a longer loan tenure reduce EMI?
-            </h3>
+            <h3 className="font-semibold">Interest rate</h3>
 
             <p className="body-copy">
-              Usually yes. A longer tenure spreads repayment across more months,
-              which lowers the monthly EMI but may increase total interest.
+              A higher interest rate increases the EMI and can also
+              significantly increase the total interest paid over the loan
+              period.
             </p>
           </div>
 
           <div>
-            <h3 className="font-semibold">
-              Can EMI be calculated with 0% interest?
-            </h3>
+            <h3 className="font-semibold">Loan tenure</h3>
 
             <p className="body-copy">
-              Yes. With zero interest, the loan amount is simply divided by the
-              number of monthly payments.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="font-semibold">
-              Does this calculator include processing fees?
-            </h3>
-
-            <p className="body-copy">
-              No. This calculator estimates EMI using loan amount, interest rate
-              and tenure only. Bank fees and other charges are not included.
+              A longer tenure usually lowers the monthly EMI because repayment
+              is spread across more months. However, it may increase the total
+              interest paid over the life of the loan.
             </p>
           </div>
         </div>
       </section>
+
+      <FAQSection items={emiFAQs} />
 
       <section className="section-divider">
         <h2 className="section-title">Related tools</h2>

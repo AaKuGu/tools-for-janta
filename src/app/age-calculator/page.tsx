@@ -1,18 +1,42 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import FAQSection from "@/components/FAQSection";
 import AgeCalculator from "./AgeCalculator";
 
 export const metadata: Metadata = {
-  title: "Age Calculator - Calculate Your Exact Age",
+  title: "Age Calculator - Calculate Exact Age",
 
   description:
-    "Free age calculator to calculate your exact age in years, months and days, total days lived, total weeks and days until your next birthday.",
+    "Free age calculator to calculate exact age in years, months, and days, along with total days, weeks, months, and time until the next birthday.",
 
   alternates: {
     canonical: "/age-calculator",
   },
 };
+
+const ageFAQs = [
+  {
+    question: "How is exact age calculated?",
+    answer:
+      "Exact age is calculated by comparing your date of birth with the selected target date and accounting for completed years, months, and days.",
+  },
+  {
+    question: "Can I calculate age on a past or future date?",
+    answer:
+      "Yes. You can choose a target date other than today to calculate your age on a specific past or future date.",
+  },
+  {
+    question: "What does total age in days mean?",
+    answer:
+      "Total age in days is the number of calendar days between the date of birth and the selected target date.",
+  },
+  {
+    question: "How are leap years handled?",
+    answer:
+      "The calculator uses calendar dates when calculating age, so leap years are automatically taken into account.",
+  },
+];
 
 export default function AgeCalculatorPage() {
   return (
@@ -20,8 +44,8 @@ export default function AgeCalculatorPage() {
       <h1 className="page-title">Age Calculator</h1>
 
       <p className="page-description">
-        Enter your date of birth to calculate your exact age in years, months
-        and days, plus total days lived and time until your next birthday.
+        Calculate your exact age in years, months, and days, along with useful
+        age statistics and time until your next birthday.
       </p>
 
       <div className="mt-8">
@@ -29,18 +53,21 @@ export default function AgeCalculatorPage() {
       </div>
 
       <section className="section">
-        <h2 className="section-title">How does the age calculator work?</h2>
+        <h2 className="section-title">How is age calculated?</h2>
 
         <p className="body-copy">
-          The calculator compares your date of birth with the date you choose
-          and finds the number of complete years, months and days between the
-          two dates.
+          Your age is calculated by comparing your date of birth with the
+          selected target date.
         </p>
 
         <p className="body-copy">
-          It also calculates the total number of days and weeks between those
-          dates and estimates how many days remain until your next birthday.
+          The calculator first counts the number of completed years, then the
+          remaining completed months, and finally the remaining days.
         </p>
+
+        <div className="formula-box">
+          Exact age = Completed years + Completed months + Remaining days
+        </div>
       </section>
 
       <section className="section">
@@ -48,103 +75,73 @@ export default function AgeCalculatorPage() {
 
         <div className="example-box">
           <p>
-            Suppose your date of birth is <strong>1 January 2000</strong>.
+            Suppose someone was born on <strong>15 January 2000</strong> and
+            their age is calculated on <strong>20 March 2025</strong>.
           </p>
 
           <p className="body-copy">
-            On <strong>1 January 2026</strong>, your exact age would be:
+            From 15 January 2000 to 15 January 2025 = 25 years.
           </p>
 
-          <p className="mt-4 text-xl font-semibold">
-            26 years, 0 months and 0 days
+          <p className="body-copy">
+            From 15 January to 15 March = 2 additional months.
+          </p>
+
+          <p className="body-copy">
+            From 15 March to 20 March = 5 additional days.
+          </p>
+
+          <p className="mt-4 font-semibold">
+            Exact age: 25 years, 2 months, and 5 days
           </p>
         </div>
       </section>
 
       <section className="section">
-        <h2 className="section-title">
-          Why is exact age different from total days?
-        </h2>
+        <h2 className="section-title">What else does the calculator show?</h2>
 
-        <p className="body-copy">
-          Calendar months do not all contain the same number of days. Some
-          months contain 30 days, some 31, and February contains 28 or 29
-          depending on the year.
-        </p>
-
-        <p className="body-copy">
-          That is why an exact calendar age is calculated using years, months
-          and days instead of simply dividing total days by 365.
-        </p>
-      </section>
-
-      <section className="section">
-        <h2 className="section-title">Leap years and age calculation</h2>
-
-        <p className="body-copy">
-          Leap years contain an extra day in February. Because this calculator
-          works with real calendar dates, leap years are included automatically
-          when calculating total days and exact age.
-        </p>
-      </section>
-
-      <section className="section">
-        <h2 className="section-title">Frequently asked questions</h2>
-
-        <div className="mt-6 space-y-8">
+        <div className="mt-6 space-y-6">
           <div>
-            <h3 className="font-semibold">How can I calculate my exact age?</h3>
+            <h3 className="font-semibold">Total months</h3>
 
             <p className="body-copy">
-              Enter your date of birth and select the date on which you want to
-              calculate your age. The calculator returns your age in complete
-              years, months and days.
+              This gives an approximate count of how many complete months have
+              passed since the date of birth.
             </p>
           </div>
 
           <div>
-            <h3 className="font-semibold">
-              Can I calculate my age on a future date?
-            </h3>
+            <h3 className="font-semibold">Total weeks and days</h3>
 
             <p className="body-copy">
-              Yes. Change the calculation date to any future date to see how old
-              you will be on that day.
+              The calculator also shows the total number of weeks and calendar
+              days between the two selected dates.
             </p>
           </div>
 
           <div>
-            <h3 className="font-semibold">
-              Can I calculate how old I was on a past date?
-            </h3>
+            <h3 className="font-semibold">Next birthday</h3>
 
             <p className="body-copy">
-              Yes. Select any past calculation date that comes after your date
-              of birth.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="font-semibold">How many days old am I?</h3>
-
-            <p className="body-copy">
-              The calculator shows the total number of calendar days between
-              your date of birth and the selected calculation date.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="font-semibold">
-              Does the calculator account for leap years?
-            </h3>
-
-            <p className="body-copy">
-              Yes. Leap years are included automatically because the calculation
-              uses actual calendar dates.
+              You can also see how many days remain until the next birthday
+              based on the selected target date.
             </p>
           </div>
         </div>
       </section>
+
+      <section className="section">
+        <h2 className="section-title">Why exact age can be different</h2>
+
+        <p className="body-copy">
+          Months do not all contain the same number of days, and leap years add
+          an extra day to February. Because of this, calculating exact age is
+          more accurate when calendar dates are compared directly instead of
+          simply dividing the number of days by 365.
+        </p>
+      </section>
+
+      <FAQSection items={ageFAQs} />
 
       <section className="section-divider">
         <h2 className="section-title">Related tools</h2>
@@ -154,8 +151,8 @@ export default function AgeCalculatorPage() {
             <p className="tool-link-title">Percentage Calculator</p>
 
             <p className="tool-link-description">
-              Calculate percentages, percentage changes and percentage
-              differences.
+              Calculate percentages, percentage change, and percentage
+              difference.
             </p>
           </Link>
 
@@ -163,7 +160,7 @@ export default function AgeCalculatorPage() {
             <p className="tool-link-title">Discount Calculator</p>
 
             <p className="tool-link-description">
-              Calculate sale price, savings, and extra discounts.
+              Calculate sale price, savings, and discounts.
             </p>
           </Link>
         </div>

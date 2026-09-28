@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import FAQSection from "@/components/FAQSection";
 import GSTCalculator from "./GSTCalculator";
 
 export const metadata: Metadata = {
@@ -14,6 +15,28 @@ export const metadata: Metadata = {
   },
 };
 
+const gstFAQs = [
+  {
+    question: "How do I add GST to a price?",
+    answer:
+      "Multiply the original price by the GST rate and divide by 100. Add the resulting GST amount to the original price.",
+  },
+  {
+    question: "How do I remove GST from a price?",
+    answer:
+      "Divide the GST-inclusive price by one plus the GST rate expressed as a decimal. The result is the amount before GST.",
+  },
+  {
+    question: "What is 18% GST on 1,000?",
+    answer: "18% of 1,000 is 180, so the total price including GST is 1,180.",
+  },
+  {
+    question: "Can I use a custom GST rate?",
+    answer:
+      "Yes. Enter any percentage in the GST rate field instead of using one of the preset buttons.",
+  },
+];
+
 export default function GSTCalculatorPage() {
   return (
     <main className="tool-container">
@@ -22,7 +45,7 @@ export default function GSTCalculatorPage() {
       <p className="page-description">
         Add GST to an amount or remove GST from a GST-inclusive price using any
         tax rate.
-      </p>
+      </p>  
 
       <div className="mt-8">
         <GSTCalculator />
@@ -85,8 +108,8 @@ export default function GSTCalculatorPage() {
         <h2 className="section-title">CGST and SGST example</h2>
 
         <p className="body-copy">
-          When GST is split equally between CGST and SGST, each component is
-          half of the total GST amount.
+          For an intra-state transaction where GST is split equally between CGST
+          and SGST, each component is half of the total GST amount.
         </p>
 
         <div className="example-box">
@@ -96,46 +119,7 @@ export default function GSTCalculatorPage() {
         </div>
       </section>
 
-      <section className="section">
-        <h2 className="section-title">Frequently asked questions</h2>
-
-        <div className="mt-6 space-y-8">
-          <div>
-            <h3 className="font-semibold">How do I add GST to a price?</h3>
-
-            <p className="body-copy">
-              Multiply the original price by the GST rate and divide by 100. Add
-              the resulting GST amount to the original price.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="font-semibold">How do I remove GST from a price?</h3>
-
-            <p className="body-copy">
-              Divide the GST-inclusive price by one plus the GST rate expressed
-              as a decimal. The result is the amount before GST.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="font-semibold">What is 18% GST on 1,000?</h3>
-
-            <p className="body-copy">
-              18% of 1,000 is 180, so the total price including GST is 1,180.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="font-semibold">Can I use a custom GST rate?</h3>
-
-            <p className="body-copy">
-              Yes. Enter any percentage in the GST rate field instead of using
-              one of the preset buttons.
-            </p>
-          </div>
-        </div>
-      </section>
+      <FAQSection items={gstFAQs} />
 
       <section className="section-divider">
         <h2 className="section-title">Related tools</h2>

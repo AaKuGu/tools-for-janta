@@ -2,173 +2,264 @@
 
 import { useMemo, useState } from "react";
 
-function formatNumber(value: number | null) {
-  if (value === null || !Number.isFinite(value)) return "—";
+import CalculatorShell from "@/components/calculator/CalculatorShell";
+import CalculatorTabs from "@/components/calculator/CalculatorTabs";
+import InlineNumberInput from "@/components/calculator/InlineNumberInput";
+import MiniBox from "@/components/calculator/MiniBox";
+import ResultExplainer from "@/components/calculator/ResultExplainer";
+
+type GSTMode = "add" | "remove";
+
+function parseNumber(value: string) {
+  if (value.trim() === "") {
+    return null;
+  }
+
+  const number = Number(value);
+
+  return Number.isFinite(number) ? number : null;
+}
+
+function formatNumber(value: number | null, maximumFractionDigits = 2) {
+  if (value === null || !Number.isFinite(value)) {
+    return "—";
+  }
 
   return value.toLocaleString(undefined, {
-    maximumFractionDigits: 2,
+    maximumFractionDigits,
   });
 }
 
+const gstTabs = [
+  {
+    id: "add" as const,
+    label: (
+      <span className="flex flex-wrap items-center gap-1.5">
+        <span>Add</span>
+        <MiniBox />
+        <span>% GST to</span>
+        <MiniBox />
+      </span>
+    ),
+  },
+  {
+    id: "remove" as const,
+    label: (
+      <span className="flex flex-wrap items-center gap-1.5">
+        <span>Remove</span>
+        <MiniBox />
+        <span>% GST from</span>
+        <MiniBox />
+      </span>
+    ),
+  },
+];
+
+const gstRates = [5, 12, 18, 28];
+
 export default function GSTCalculator() {
+  const [mode, setMode] = useState<GSTMode>("add");
+
   const [amount, setAmount] = useState("1000");
   const [gstRate, setGstRate] = useState("18");
-  const [mode, setMode] = useState<"add" | "remove">("add");
 
-  const result = useMemo(() => {
-    const baseAmount = Number(amount);
-    const rate = Number(gstRate);
+  const calculation = useMemo(() => {
+    const value = parseNumber(amount);
+    const rate = parseNumber(gstRate);
 
-    if (
-      amount === "" ||
-      gstRate === "" ||
-      !Number.isFinite(baseAmount) ||
-      !Number.isFinite(rate) ||
-      baseAmount < 0 ||
-      rate < 0
-    ) {
+    if (value === null || rate === null || value < 0 || rate < 0) {
       return null;
     }
 
     if (mode === "add") {
-      const gstAmount = baseAmount * (rate / 100);
-      const finalAmount = baseAmount + gstAmount;
+      const gstAmount = (value * rate) / 100;
+      const finalAmount = value + gstAmount;
 
       return {
-        baseAmount,
+        baseAmount: value,
         gstAmount,
         finalAmount,
-        cgst: gstAmount / 2,
-        sgst: gstAmount / 2,
       };
     }
 
-    const taxableAmount = baseAmount / (1 + rate / 100);
-    const gstAmount = baseAmount - taxableAmount;
+    const divisor = 1 + rate / 100;
+
+    if (divisor === 0) {
+      return null;
+    }
+
+    const baseAmount = value / divisor;
+    const gstAmount = value - baseAmount;
 
     return {
-      baseAmount: taxableAmount,
+      baseAmount,
       gstAmount,
-      finalAmount: baseAmount,
-      cgst: gstAmount / 2,
-      sgst: gstAmount / 2,
+      finalAmount: value,
     };
-  }, [amount, gstRate, mode]);
+  }, [mode, amount, gstRate]);
+
+  const formula =
+    calculation === null
+      ? undefined
+      : mode === "add"
+        ? `${amount} × ${gstRate} ÷ 100 = ${formatNumber(
+            calculation.gstAmount,
+          )} GST`
+        : `${amount} ÷ (1 + ${gstRate} ÷ 100) = ${formatNumber(
+            calculation.baseAmount,
+          )}`;
+
+  const explanation =
+    calculation === null
+      ? "Enter a valid amount and GST rate."
+      : mode === "add"
+        ? `${gstRate}% GST on ${amount} is ${formatNumber(
+            calculation.gstAmount,
+          )}. The GST-inclusive total is ${formatNumber(
+            calculation.finalAmount,
+          )}.`
+        : `${amount} includes ${gstRate}% GST. The amount before GST is ${formatNumber(
+            calculation.baseAmount,
+          )}, and the GST portion is ${formatNumber(calculation.gstAmount)}.`;
 
   return (
-    <section className="tool-card">
-      <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={() => setMode("add")}
-          className={
-            mode === "add"
-              ? "primary-button"
-              : "rounded-[var(--radius-md)] border border-[var(--border)] px-4 py-3"
-          }
-        >
-          Add GST
-        </button>
+    <div>
+      <CalculatorTabs items={gstTabs} active={mode} onChange={setMode} />
 
-        <button
-          type="button"
-          onClick={() => setMode("remove")}
-          className={
-            mode === "remove"
-              ? "primary-button"
-              : "rounded-[var(--radius-md)] border border-[var(--border)] px-4 py-3"
-          }
-        >
-          Remove GST
-        </button>
-      </div>
+      <CalculatorShell
+        explainer={
+          <ResultExplainer
+            title={
+              mode === "add" ? "Amount including GST" : "Amount before GST"
+            }
+            result={
+              mode === "add"
+                ? formatNumber(calculation?.finalAmount ?? null)
+                : formatNumber(calculation?.baseAmount ?? null)
+            }
+            formula={formula}
+            explanation={explanation}
+          >
+            {calculation && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="bg-[var(--surface)] p-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                    GST amount
+                  </p>
 
-      <div className="tool-grid tool-grid-2 mt-6">
-        <label className="tool-label">
-          <span>
-            {mode === "add" ? "Amount before GST" : "Amount including GST"}
-          </span>
+                  <p className="mt-2 text-xl font-bold text-[var(--text-primary)]">
+                    {formatNumber(calculation.gstAmount)}
+                  </p>
+                </div>
 
-          <input
-            type="number"
-            inputMode="decimal"
-            min="0"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            className="tool-input"
-          />
-        </label>
+                <div className="bg-[var(--surface)] p-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                    GST rate
+                  </p>
 
-        <label className="tool-label">
-          <span>GST rate</span>
+                  <p className="mt-2 text-xl font-bold text-[var(--text-primary)]">
+                    {gstRate}%
+                  </p>
+                </div>
+              </div>
+            )}
+          </ResultExplainer>
+        }
+      >
+        <p className="mb-5 text-sm leading-6 text-[var(--text-secondary)]">
+          {mode === "add"
+            ? "Enter an amount and GST rate to calculate the GST-inclusive total."
+            : "Enter a GST-inclusive amount and GST rate to find the amount before GST."}
+        </p>
 
-          <div className="input-with-suffix">
-            <input
-              type="number"
-              inputMode="decimal"
-              min="0"
-              value={gstRate}
-              onChange={(e) => setGstRate(e.target.value)}
-              className="tool-input"
+        {/* GST RATE PRESETS */}
+        <div className="mb-7 flex flex-wrap gap-2">
+          {gstRates.map((rate) => {
+            const isActive = gstRate === String(rate);
+
+            return (
+              <button
+                key={rate}
+                type="button"
+                onClick={() => setGstRate(String(rate))}
+                className={`
+                  min-h-10
+                  border px-4 py-2
+                  text-sm font-semibold
+                  transition-all duration-200
+                  ${
+                    isActive
+                      ? "border-[var(--brand)] bg-[var(--brand)] text-white"
+                      : "border-[var(--border)] bg-white text-[var(--text-primary)] hover:border-[var(--brand)]"
+                  }
+                `}
+              >
+                {rate}%
+              </button>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={() => setGstRate("")}
+            className={`
+              min-h-10
+              border px-4 py-2
+              text-sm font-semibold
+              transition-all duration-200
+              ${
+                gstRate !== "" && !gstRates.includes(Number(gstRate))
+                  ? "border-[var(--brand)] bg-[var(--brand)] text-white"
+                  : "border-[var(--border)] bg-white text-[var(--text-primary)] hover:border-[var(--brand)]"
+              }
+            `}
+          >
+            Custom
+          </button>
+        </div>
+
+        {mode === "add" && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-4 text-xl font-medium text-[var(--text-primary)] sm:text-2xl">
+            <InlineNumberInput
+              value={amount}
+              onChange={setAmount}
+              width="wide"
             />
 
-            <span className="input-suffix">%</span>
+            <span className="whitespace-nowrap">plus</span>
+
+            <InlineNumberInput
+              value={gstRate}
+              onChange={setGstRate}
+              suffix="%"
+              width="small"
+            />
+
+            <span className="whitespace-nowrap">GST</span>
           </div>
-        </label>
-      </div>
+        )}
 
-      <div className="mt-4 flex flex-wrap gap-2">
-        {["5", "12", "18", "28"].map((rate) => (
-          <button
-            key={rate}
-            type="button"
-            onClick={() => setGstRate(rate)}
-            className="rounded-lg border border-[var(--border)] px-3 py-2 text-sm hover:border-[var(--border-hover)]"
-          >
-            {rate}%
-          </button>
-        ))}
-      </div>
+        {mode === "remove" && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-4 text-xl font-medium text-[var(--text-primary)] sm:text-2xl">
+            <span className="whitespace-nowrap">Remove</span>
 
-      {result && (
-        <>
-          <div className="tool-grid tool-grid-2 mt-6">
-            <div className="result-box">
-              <p className="result-label">Amount before GST</p>
+            <InlineNumberInput
+              value={gstRate}
+              onChange={setGstRate}
+              suffix="%"
+              width="small"
+            />
 
-              <p className="result-value">{formatNumber(result.baseAmount)}</p>
-            </div>
+            <span className="whitespace-nowrap">GST from</span>
 
-            <div className="result-box">
-              <p className="result-label">GST amount</p>
-
-              <p className="result-value">{formatNumber(result.gstAmount)}</p>
-            </div>
-
-            <div className="result-box">
-              <p className="result-label">Final amount</p>
-
-              <p className="result-value">{formatNumber(result.finalAmount)}</p>
-            </div>
-
-            <div className="result-box">
-              <p className="result-label">GST rate</p>
-
-              <p className="result-value">{gstRate}%</p>
-            </div>
+            <InlineNumberInput
+              value={amount}
+              onChange={setAmount}
+              width="wide"
+            />
           </div>
-
-          <div className="formula-box">
-            <p>
-              CGST: <strong>{formatNumber(result.cgst)}</strong>
-            </p>
-
-            <p className="mt-2">
-              SGST: <strong>{formatNumber(result.sgst)}</strong>
-            </p>
-          </div>
-        </>
-      )}
-    </section>
+        )}
+      </CalculatorShell>
+    </div>
   );
 }

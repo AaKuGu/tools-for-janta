@@ -1,17 +1,28 @@
 import Link from "next/link";
 import { siteConfig } from "@/lib/site";
+import Image from "next/image";
 
 export default function Header() {
   return (
     <header className="border-b border-[var(--border)] bg-[var(--surface)]">
       <div className="mx-auto flex max-w-[var(--site-width)] items-center justify-between px-4 py-5">
-        <Link href="/" className="text-2xl font-extrabold tracking-[-0.04em]">
-          <span className="text-[var(--accent-green)]">ToolsFor</span>
-          <span className="text-[var(--brand)]">Janta</span>
-        </Link>
+        <Link
+  href="/"
+  className="flex shrink-0 items-center"
+  aria-label="ToolNull home"
+>
+  <Image
+    src="/toolnull-logo.png"
+    alt="ToolNull"
+    width={180}
+    height={60}
+    priority
+    className="h-auto w-[150px] sm:w-[170px]"
+  />
+</Link>
 
         <nav className="flex items-center gap-5 sm:gap-8">
-          <Link
+          {/* <Link
             href="/"
             className="relative py-2 text-[15px] font-semibold text-[var(--text-primary)]
                        after:absolute after:bottom-0 after:left-0 after:h-[2px]
@@ -20,7 +31,7 @@ export default function Header() {
                        hover:after:w-full"
           >
             Tools
-          </Link>
+          </Link> */}
 
           <Link
             href="/about"
@@ -31,6 +42,16 @@ export default function Header() {
                        hover:after:w-full"
           >
             About
+          </Link>
+          <Link
+            href="/contact"
+            className="relative py-2 text-[15px] font-semibold text-[var(--text-primary)]
+                       after:absolute after:bottom-0 after:left-0 after:h-[2px]
+                       after:w-0 after:bg-[var(--brand)]
+                       after:transition-[width] after:duration-300
+                       hover:after:w-full"
+          >
+            Contact
           </Link>
 
           <Link

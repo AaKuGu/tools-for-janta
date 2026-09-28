@@ -2,147 +2,233 @@
 
 import { useMemo, useState } from "react";
 
-function formatNumber(value: number | null) {
-  if (value === null || !Number.isFinite(value)) return "—";
+import CalculatorShell from "@/components/calculator/CalculatorShell";
+import CalculatorTabs from "@/components/calculator/CalculatorTabs";
+import InlineNumberInput from "@/components/calculator/InlineNumberInput";
+import MiniBox from "@/components/calculator/MiniBox";
+import ResultExplainer from "@/components/calculator/ResultExplainer";
+
+type CalculatorType =
+  | "general"
+  | "percentage-of"
+  | "what-percent"
+  | "percent-of-what"
+  | "change"
+  | "difference";
+
+type SolvedField = "percentage" | "base" | "result";
+
+function parseNumber(value: string) {
+  if (value.trim() === "") {
+    return null;
+  }
+
+  const number = Number(value);
+
+  return Number.isFinite(number) ? number : null;
+}
+
+function formatNumber(value: number | null, maximumFractionDigits = 2) {
+  if (value === null || !Number.isFinite(value)) {
+    return "—";
+  }
 
   return value.toLocaleString(undefined, {
-    maximumFractionDigits: 10,
+    maximumFractionDigits,
   });
 }
 
-function NumberField({
-  label,
-  value,
-  onChange,
-  suffix,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  suffix?: string;
-}) {
-  return (
-    <label className="tool-label">
-      <span>{label}</span>
-
-      {suffix ? (
-        <div className="input-with-suffix">
-          <input
-            type="number"
-            inputMode="decimal"
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            className="tool-input"
-          />
-
-          <span className="input-suffix">{suffix}</span>
-        </div>
-      ) : (
-        <input
-          type="number"
-          inputMode="decimal"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="tool-input"
-        />
-      )}
-    </label>
-  );
-}
-
-function ResultBox({
-  value,
-  description,
-}: {
-  value: number | null;
-  description?: string;
-}) {
-  return (
-    <div className="result-box">
-      <p className="result-label">Result</p>
-
-      <p className="result-value">{formatNumber(value)}</p>
-
-      {value !== null && description && (
-        <p className="result-description">{description}</p>
-      )}
-    </div>
-  );
-}
+const calculatorTabs = [
+  {
+    id: "general" as const,
+    label: (
+      <span className="flex flex-wrap items-center gap-1.5">
+        <MiniBox />
+        <span>% of</span>
+        <MiniBox />
+        <span>=</span>
+        <MiniBox />
+        <span>?</span>
+      </span>
+    ),
+  },
+  {
+    id: "percentage-of" as const,
+    label: (
+      <span className="flex flex-wrap items-center gap-1.5">
+        <span>What is</span>
+        <MiniBox />
+        <span>% of</span>
+        <MiniBox />
+        <span>?</span>
+      </span>
+    ),
+  },
+  {
+    id: "what-percent" as const,
+    label: (
+      <span className="flex flex-wrap items-center gap-1.5">
+        <MiniBox />
+        <span>is what % of</span>
+        <MiniBox />
+        <span>?</span>
+      </span>
+    ),
+  },
+  {
+    id: "percent-of-what" as const,
+    label: (
+      <span className="flex flex-wrap items-center gap-1.5">
+        <MiniBox />
+        <span>is</span>
+        <MiniBox />
+        <span>% of what?</span>
+      </span>
+    ),
+  },
+  {
+    id: "change" as const,
+    label: (
+      <span className="flex flex-wrap items-center gap-1.5">
+        <MiniBox />
+        <span>→</span>
+        <MiniBox />
+        <span>change %?</span>
+      </span>
+    ),
+  },
+  {
+    id: "difference" as const,
+    label: (
+      <span className="flex flex-wrap items-center gap-1.5">
+        <MiniBox />
+        <span>vs</span>
+        <MiniBox />
+        <span>difference %?</span>
+      </span>
+    ),
+  },
+];
 
 export default function PercentageCalculator() {
-  const [percent, setPercent] = useState("20");
-  const [ofNumber, setOfNumber] = useState("500");
+  const [activeCalculator, setActiveCalculator] =
+    useState<CalculatorType>("general");
 
+  // General calculator
+  const [generalPercent, setGeneralPercent] = useState("20");
+  const [generalBase, setGeneralBase] = useState("100");
+  const [generalResult, setGeneralResult] = useState("");
+
+  // What is X% of Y?
+  const [percent, setPercent] = useState("25");
+  const [ofNumber, setOfNumber] = useState("200");
+
+  // X is what % of Y?
   const [part, setPart] = useState("50");
   const [whole, setWhole] = useState("200");
 
-  const [oldValue, setOldValue] = useState("100");
+  // X is Y% of what?
+  const [knownPart, setKnownPart] = useState("50");
+  const [knownPercent, setKnownPercent] = useState("25");
+
+  // Percentage change
+  const [originalValue, setOriginalValue] = useState("100");
   const [newValue, setNewValue] = useState("125");
 
+  // Percentage difference
   const [differenceA, setDifferenceA] = useState("100");
   const [differenceB, setDifferenceB] = useState("120");
 
-  const percentageOf = useMemo(() => {
-    const p = Number(percent);
-    const n = Number(ofNumber);
+  const generalSolution = useMemo(() => {
+    const percentage = parseNumber(generalPercent);
+    const base = parseNumber(generalBase);
+    const result = parseNumber(generalResult);
 
-    if (
-      percent === "" ||
-      ofNumber === "" ||
-      !Number.isFinite(p) ||
-      !Number.isFinite(n)
-    ) {
+    const supplied = [percentage, base, result].filter(
+      (value) => value !== null,
+    ).length;
+
+    if (supplied !== 2) {
       return null;
     }
 
-    return (p / 100) * n;
+    if (percentage === null && base !== null && result !== null) {
+      if (base === 0) return null;
+
+      return {
+        field: "percentage" as SolvedField,
+        value: (result / base) * 100,
+      };
+    }
+
+    if (base === null && percentage !== null && result !== null) {
+      if (percentage === 0) return null;
+
+      return {
+        field: "base" as SolvedField,
+        value: result / (percentage / 100),
+      };
+    }
+
+    if (result === null && percentage !== null && base !== null) {
+      return {
+        field: "result" as SolvedField,
+        value: (percentage / 100) * base,
+      };
+    }
+
+    return null;
+  }, [generalPercent, generalBase, generalResult]);
+
+  const percentageOf = useMemo(() => {
+    const p = parseNumber(percent);
+    const number = parseNumber(ofNumber);
+
+    if (p === null || number === null) {
+      return null;
+    }
+
+    return (p / 100) * number;
   }, [percent, ofNumber]);
 
   const whatPercent = useMemo(() => {
-    const x = Number(part);
-    const y = Number(whole);
+    const x = parseNumber(part);
+    const y = parseNumber(whole);
 
-    if (
-      part === "" ||
-      whole === "" ||
-      !Number.isFinite(x) ||
-      !Number.isFinite(y) ||
-      y === 0
-    ) {
+    if (x === null || y === null || y === 0) {
       return null;
     }
 
     return (x / y) * 100;
   }, [part, whole]);
 
-  const percentChange = useMemo(() => {
-    const original = Number(oldValue);
-    const next = Number(newValue);
+  const percentOfWhat = useMemo(() => {
+    const value = parseNumber(knownPart);
+    const p = parseNumber(knownPercent);
 
-    if (
-      oldValue === "" ||
-      newValue === "" ||
-      !Number.isFinite(original) ||
-      !Number.isFinite(next) ||
-      original === 0
-    ) {
+    if (value === null || p === null || p === 0) {
+      return null;
+    }
+
+    return value / (p / 100);
+  }, [knownPart, knownPercent]);
+
+  const percentageChange = useMemo(() => {
+    const original = parseNumber(originalValue);
+    const next = parseNumber(newValue);
+
+    if (original === null || next === null || original === 0) {
       return null;
     }
 
     return ((next - original) / Math.abs(original)) * 100;
-  }, [oldValue, newValue]);
+  }, [originalValue, newValue]);
 
   const percentageDifference = useMemo(() => {
-    const a = Number(differenceA);
-    const b = Number(differenceB);
+    const a = parseNumber(differenceA);
+    const b = parseNumber(differenceB);
 
-    if (
-      differenceA === "" ||
-      differenceB === "" ||
-      !Number.isFinite(a) ||
-      !Number.isFinite(b)
-    ) {
+    if (a === null || b === null) {
       return null;
     }
 
@@ -155,126 +241,341 @@ export default function PercentageCalculator() {
     return (Math.abs(a - b) / average) * 100;
   }, [differenceA, differenceB]);
 
-  const changeDescription =
-    percentChange === null
-      ? undefined
-      : percentChange > 0
-        ? `${oldValue} increased to ${newValue}, which is a ${formatNumber(
-            percentChange,
-          )}% increase.`
-        : percentChange < 0
-          ? `${oldValue} decreased to ${newValue}, which is a ${formatNumber(
-              Math.abs(percentChange),
-            )}% decrease.`
-          : "There is no percentage change.";
+  const changeResult =
+    percentageChange === null
+      ? "—"
+      : percentageChange > 0
+        ? `${formatNumber(percentageChange)}% increase`
+        : percentageChange < 0
+          ? `${formatNumber(Math.abs(percentageChange))}% decrease`
+          : "No change";
 
   return (
-    <div className="space-y-8">
-      <section className="tool-card">
-        <h2 className="section-title">What is X% of Y?</h2>
+    <div>
+      <CalculatorTabs
+        items={calculatorTabs}
+        active={activeCalculator}
+        onChange={setActiveCalculator}
+      />
 
-        <p className="body-copy">Find a percentage of any number.</p>
-
-        <div className="tool-grid tool-grid-2 mt-5">
-          <NumberField
-            label="Percentage"
-            value={percent}
-            onChange={setPercent}
-            suffix="%"
-          />
-
-          <NumberField label="Number" value={ofNumber} onChange={setOfNumber} />
-        </div>
-
-        <ResultBox
-          value={percentageOf}
-          description={
-            percentageOf === null
-              ? undefined
-              : `${percent}% of ${ofNumber} is ${formatNumber(percentageOf)}.`
+      {/* GENERAL */}
+      {activeCalculator === "general" && (
+        <CalculatorShell
+          explainer={
+            <ResultExplainer
+              title="Solve any percentage value"
+              result={
+                generalSolution
+                  ? `${formatNumber(generalSolution.value)}${
+                      generalSolution.field === "percentage" ? "%" : ""
+                    }`
+                  : "—"
+              }
+              formula={
+                generalSolution
+                  ? generalSolution.field === "percentage"
+                    ? `${generalResult} ÷ ${generalBase} × 100 = ${formatNumber(
+                        generalSolution.value,
+                      )}%`
+                    : generalSolution.field === "base"
+                      ? `${generalResult} ÷ (${generalPercent} ÷ 100) = ${formatNumber(
+                          generalSolution.value,
+                        )}`
+                      : `${generalPercent} ÷ 100 × ${generalBase} = ${formatNumber(
+                          generalSolution.value,
+                        )}`
+                  : undefined
+              }
+              explanation={
+                generalSolution
+                  ? generalSolution.field === "percentage"
+                    ? `${generalResult} is ${formatNumber(
+                        generalSolution.value,
+                      )}% of ${generalBase}.`
+                    : generalSolution.field === "base"
+                      ? `${generalResult} is ${generalPercent}% of ${formatNumber(
+                          generalSolution.value,
+                        )}.`
+                      : `${generalPercent}% of ${generalBase} equals ${formatNumber(
+                          generalSolution.value,
+                        )}.`
+                  : "Enter exactly two values and leave the value you want to calculate empty."
+              }
+            />
           }
-        />
-      </section>
+        >
+          <p className="mb-6 text-sm leading-6 text-[var(--text-secondary)]">
+            Enter any two values and leave the value you want to calculate
+            empty.
+          </p>
 
-      <section className="tool-card">
-        <h2 className="section-title">X is what percent of Y?</h2>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-4 text-xl font-medium text-[var(--text-primary)] sm:text-2xl">
+            <InlineNumberInput
+              value={generalPercent}
+              onChange={setGeneralPercent}
+              suffix="%"
+              placeholder="?"
+              width="small"
+            />
 
-        <p className="body-copy">
-          Find what percentage one number is of another.
-        </p>
+            <span className="whitespace-nowrap">of</span>
 
-        <div className="tool-grid tool-grid-2 mt-5">
-          <NumberField label="X" value={part} onChange={setPart} />
+            <InlineNumberInput
+              value={generalBase}
+              onChange={setGeneralBase}
+              placeholder="?"
+              width="wide"
+            />
 
-          <NumberField label="Y" value={whole} onChange={setWhole} />
-        </div>
+            <span className="whitespace-nowrap">=</span>
 
-        <ResultBox
-          value={whatPercent}
-          description={
-            whatPercent === null
-              ? undefined
-              : `${part} is ${formatNumber(whatPercent)}% of ${whole}.`
+            <InlineNumberInput
+              value={generalResult}
+              onChange={setGeneralResult}
+              placeholder="?"
+              width="wide"
+            />
+          </div>
+        </CalculatorShell>
+      )}
+
+      {/* WHAT IS X% OF Y */}
+      {activeCalculator === "percentage-of" && (
+        <CalculatorShell
+          explainer={
+            <ResultExplainer
+              title={`${percent}% of ${ofNumber}`}
+              result={formatNumber(percentageOf)}
+              formula={
+                percentageOf === null
+                  ? undefined
+                  : `${percent} ÷ 100 × ${ofNumber} = ${formatNumber(
+                      percentageOf,
+                    )}`
+              }
+              explanation={
+                percentageOf === null
+                  ? "Enter both values to calculate the result."
+                  : `${percent}% of ${ofNumber} equals ${formatNumber(
+                      percentageOf,
+                    )}.`
+              }
+            />
           }
-        />
-      </section>
+        >
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-4 text-xl font-medium text-[var(--text-primary)] sm:text-2xl">
+            <span className="whitespace-nowrap">What is</span>
 
-      <section className="tool-card">
-        <h2 className="section-title">Percentage increase or decrease</h2>
+            <InlineNumberInput
+              value={percent}
+              onChange={setPercent}
+              suffix="%"
+              width="small"
+            />
 
-        <p className="body-copy">
-          Calculate how much a value increased or decreased in percentage terms.
-        </p>
+            <span className="whitespace-nowrap">of</span>
 
-        <div className="tool-grid tool-grid-2 mt-5">
-          <NumberField
-            label="Original value"
-            value={oldValue}
-            onChange={setOldValue}
-          />
+            <InlineNumberInput
+              value={ofNumber}
+              onChange={setOfNumber}
+              width="wide"
+            />
 
-          <NumberField
-            label="New value"
-            value={newValue}
-            onChange={setNewValue}
-          />
-        </div>
+            <span>?</span>
+          </div>
+        </CalculatorShell>
+      )}
 
-        <ResultBox value={percentChange} description={changeDescription} />
-      </section>
-
-      <section className="tool-card">
-        <h2 className="section-title">Percentage difference</h2>
-
-        <p className="body-copy">
-          Compare two values without treating either one as the original value.
-        </p>
-
-        <div className="tool-grid tool-grid-2 mt-5">
-          <NumberField
-            label="First value"
-            value={differenceA}
-            onChange={setDifferenceA}
-          />
-
-          <NumberField
-            label="Second value"
-            value={differenceB}
-            onChange={setDifferenceB}
-          />
-        </div>
-
-        <ResultBox
-          value={percentageDifference}
-          description={
-            percentageDifference === null
-              ? undefined
-              : `The percentage difference between ${differenceA} and ${differenceB} is ${formatNumber(
-                  percentageDifference,
-                )}%.`
+      {/* X IS WHAT % OF Y */}
+      {activeCalculator === "what-percent" && (
+        <CalculatorShell
+          explainer={
+            <ResultExplainer
+              title={`${part} is what percent of ${whole}?`}
+              result={
+                whatPercent === null ? "—" : `${formatNumber(whatPercent)}%`
+              }
+              formula={
+                whatPercent === null
+                  ? undefined
+                  : `${part} ÷ ${whole} × 100 = ${formatNumber(whatPercent)}%`
+              }
+              explanation={
+                whatPercent === null
+                  ? "Enter both values to calculate the percentage."
+                  : `${part} represents ${formatNumber(
+                      whatPercent,
+                    )}% of ${whole}.`
+              }
+            />
           }
-        />
-      </section>
+        >
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-4 text-xl font-medium text-[var(--text-primary)] sm:text-2xl">
+            <InlineNumberInput value={part} onChange={setPart} width="wide" />
+
+            <span className="whitespace-nowrap">is what % of</span>
+
+            <InlineNumberInput value={whole} onChange={setWhole} width="wide" />
+
+            <span>?</span>
+          </div>
+        </CalculatorShell>
+      )}
+
+      {/* X IS Y% OF WHAT */}
+      {activeCalculator === "percent-of-what" && (
+        <CalculatorShell
+          explainer={
+            <ResultExplainer
+              title={`${knownPart} is ${knownPercent}% of what?`}
+              result={formatNumber(percentOfWhat)}
+              formula={
+                percentOfWhat === null
+                  ? undefined
+                  : `${knownPart} ÷ (${knownPercent} ÷ 100) = ${formatNumber(
+                      percentOfWhat,
+                    )}`
+              }
+              explanation={
+                percentOfWhat === null
+                  ? "Enter the known value and percentage to calculate the whole."
+                  : `${knownPart} is ${knownPercent}% of ${formatNumber(
+                      percentOfWhat,
+                    )}.`
+              }
+            />
+          }
+        >
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-4 text-xl font-medium text-[var(--text-primary)] sm:text-2xl">
+            <InlineNumberInput
+              value={knownPart}
+              onChange={setKnownPart}
+              width="wide"
+            />
+
+            <span className="whitespace-nowrap">is</span>
+
+            <InlineNumberInput
+              value={knownPercent}
+              onChange={setKnownPercent}
+              suffix="%"
+              width="small"
+            />
+
+            <span className="whitespace-nowrap">of what?</span>
+          </div>
+        </CalculatorShell>
+      )}
+
+      {/* PERCENTAGE CHANGE */}
+      {activeCalculator === "change" && (
+        <CalculatorShell
+          explainer={
+            <ResultExplainer
+              title={`Change from ${originalValue} to ${newValue}`}
+              result={changeResult}
+              formula={
+                percentageChange === null
+                  ? undefined
+                  : `(${newValue} − ${originalValue}) ÷ ${originalValue} × 100 = ${formatNumber(
+                      percentageChange,
+                    )}%`
+              }
+              explanation={
+                percentageChange === null
+                  ? "Enter an original value other than zero and a new value."
+                  : percentageChange > 0
+                    ? `The value increased from ${originalValue} to ${newValue}, which is an increase of ${formatNumber(
+                        percentageChange,
+                      )}%.`
+                    : percentageChange < 0
+                      ? `The value decreased from ${originalValue} to ${newValue}, which is a decrease of ${formatNumber(
+                          Math.abs(percentageChange),
+                        )}%.`
+                      : "The two values are equal, so there is no percentage change."
+              }
+            />
+          }
+        >
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-4 text-xl font-medium text-[var(--text-primary)] sm:text-2xl">
+            <span className="whitespace-nowrap">From</span>
+
+            <InlineNumberInput
+              value={originalValue}
+              onChange={setOriginalValue}
+              width="wide"
+            />
+
+            <span className="whitespace-nowrap">to</span>
+
+            <InlineNumberInput
+              value={newValue}
+              onChange={setNewValue}
+              width="wide"
+            />
+
+            <span className="whitespace-nowrap">change?</span>
+          </div>
+
+          {parseNumber(originalValue) === 0 && (
+            <p className="mt-4 text-sm text-[var(--danger)]">
+              Percentage change is undefined when the original value is zero.
+            </p>
+          )}
+        </CalculatorShell>
+      )}
+
+      {/* PERCENTAGE DIFFERENCE */}
+      {activeCalculator === "difference" && (
+        <CalculatorShell
+          explainer={
+            <ResultExplainer
+              title={`Difference between ${differenceA} and ${differenceB}`}
+              result={
+                percentageDifference === null
+                  ? "—"
+                  : `${formatNumber(percentageDifference)}%`
+              }
+              formula={
+                percentageDifference === null
+                  ? undefined
+                  : `|${differenceA} − ${differenceB}| ÷ ((|${differenceA}| + |${differenceB}|) ÷ 2) × 100 = ${formatNumber(
+                      percentageDifference,
+                    )}%`
+              }
+              explanation={
+                percentageDifference === null
+                  ? "Enter both values to calculate their percentage difference."
+                  : `The percentage difference between ${differenceA} and ${differenceB} is ${formatNumber(
+                      percentageDifference,
+                    )}%.`
+              }
+            />
+          }
+        >
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-4 text-xl font-medium text-[var(--text-primary)] sm:text-2xl">
+            <span className="whitespace-nowrap">
+              Percentage difference between
+            </span>
+
+            <InlineNumberInput
+              value={differenceA}
+              onChange={setDifferenceA}
+              width="wide"
+            />
+
+            <span className="whitespace-nowrap">and</span>
+
+            <InlineNumberInput
+              value={differenceB}
+              onChange={setDifferenceB}
+              width="wide"
+            />
+
+            <span>?</span>
+          </div>
+        </CalculatorShell>
+      )}
     </div>
   );
 }

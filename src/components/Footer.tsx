@@ -3,39 +3,56 @@ import { siteConfig } from "@/lib/site";
 
 export default function Footer() {
   return (
-    <footer className="site-footer">
-      <div className="site-footer-inner">
-        <div className="site-footer-main">
+    <footer className="mt-20 border-t border-[var(--border)] bg-[var(--surface-soft)]">
+      <div className="mx-auto max-w-[var(--site-width)] px-4 py-10">
+        <div className="flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="font-semibold">{siteConfig.name}</p>
+            <p className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
+              <span className="text-[var(--accent-green)]">ToolsFor</span>
+              <span className="text-[var(--brand)]">Janta</span>
+            </p>
 
-            <p className="body-copy">
+            <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">
               {siteConfig.tagline}
             </p>
           </div>
 
-          <div className="site-footer-links">
-            <Link href="/about" className="site-footer-link">
+          <nav className="flex flex-wrap gap-x-6 gap-y-3">
+            <Link
+              href="/about"
+              className="text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--brand)]"
+            >
               About
             </Link>
 
-            <Link href="/privacy" className="site-footer-link">
+            <Link
+              href="/privacy"
+              className="text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--brand)]"
+            >
               Privacy
             </Link>
 
-            <Link href="/terms" className="site-footer-link">
+            <Link
+              href="/terms"
+              className="text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--brand)]"
+            >
               Terms
             </Link>
 
-            <Link href="/contact" className="site-footer-link">
+            <Link
+              href="/contact"
+              className="text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--brand)]"
+            >
               Contact
             </Link>
-          </div>
+          </nav>
         </div>
 
-        <p className="site-footer-copy">
-          © {new Date().getFullYear()} {siteConfig.name}.
-        </p>
+        <div className="mt-8 border-t border-[var(--border)] pt-5">
+          <p className="text-xs text-[var(--text-muted)]">
+            © {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
+          </p>
+        </div>
       </div>
     </footer>
   );

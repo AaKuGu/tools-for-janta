@@ -2,31 +2,44 @@
 
 import { useMemo, useState } from "react";
 
-function formatNumber(value: number | null) {
-  if (value === null || !Number.isFinite(value)) return "—";
+import CalculatorShell from "@/components/calculator/CalculatorShell";
+import InlineNumberInput from "@/components/calculator/InlineNumberInput";
+import ResultExplainer from "@/components/calculator/ResultExplainer";
+
+function parseNumber(value: string) {
+  if (value.trim() === "") {
+    return null;
+  }
+
+  const number = Number(value);
+
+  return Number.isFinite(number) ? number : null;
+}
+
+function formatNumber(value: number | null, maximumFractionDigits = 2) {
+  if (value === null || !Number.isFinite(value)) {
+    return "—";
+  }
 
   return value.toLocaleString(undefined, {
-    maximumFractionDigits: 2,
+    maximumFractionDigits,
   });
 }
 
 export default function EMICalculator() {
   const [loanAmount, setLoanAmount] = useState("500000");
-  const [interestRate, setInterestRate] = useState("10");
-  const [tenureYears, setTenureYears] = useState("5");
+  const [annualInterestRate, setAnnualInterestRate] = useState("10");
+  const [loanTenureYears, setLoanTenureYears] = useState("5");
 
-  const result = useMemo(() => {
-    const principal = Number(loanAmount);
-    const annualRate = Number(interestRate);
-    const years = Number(tenureYears);
+  const calculation = useMemo(() => {
+    const principal = parseNumber(loanAmount);
+    const annualRate = parseNumber(annualInterestRate);
+    const years = parseNumber(loanTenureYears);
 
     if (
-      loanAmount === "" ||
-      interestRate === "" ||
-      tenureYears === "" ||
-      !Number.isFinite(principal) ||
-      !Number.isFinite(annualRate) ||
-      !Number.isFinite(years) ||
+      principal === null ||
+      annualRate === null ||
+      years === null ||
       principal <= 0 ||
       annualRate < 0 ||
       years <= 0
@@ -51,93 +64,118 @@ export default function EMICalculator() {
     const totalInterest = totalPayment - principal;
 
     return {
-      emi,
-      totalInterest,
-      totalPayment,
+      principal,
       months,
+      emi,
+      totalPayment,
+      totalInterest,
+      monthlyRate,
     };
-  }, [loanAmount, interestRate, tenureYears]);
+  }, [loanAmount, annualInterestRate, loanTenureYears]);
+
+  const formula =
+    calculation === null
+      ? undefined
+      : calculation.monthlyRate === 0
+        ? `${loanAmount} ÷ ${formatNumber(
+            calculation.months,
+          )} = ${formatNumber(calculation.emi)}`
+        : `EMI = P × r × (1 + r)ⁿ ÷ ((1 + r)ⁿ − 1)`;
+
+  const explanation =
+    calculation === null
+      ? "Enter a valid loan amount, interest rate, and loan tenure."
+      : `For a loan of ${formatNumber(
+          calculation.principal,
+        )} at ${annualInterestRate}% annual interest for ${loanTenureYears} years, the estimated monthly EMI is ${formatNumber(
+          calculation.emi,
+        )}.`;
 
   return (
-    <section className="tool-card">
-      <div className="tool-grid tool-grid-2">
-        <label className="tool-label">
-          <span>Loan amount</span>
+    <div>
+      <CalculatorShell
+        explainer={
+          <ResultExplainer
+            title="Estimated monthly EMI"
+            result={formatNumber(calculation?.emi ?? null)}
+            formula={formula}
+            explanation={explanation}
+          >
+            {calculation && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="bg-[var(--surface)] p-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                    Total interest
+                  </p>
 
-          <input
-            type="number"
-            inputMode="decimal"
-            min="0"
-            value={loanAmount}
-            onChange={(e) => setLoanAmount(e.target.value)}
-            className="tool-input"
-          />
-        </label>
+                  <p className="mt-2 text-xl font-bold text-[var(--text-primary)]">
+                    {formatNumber(calculation.totalInterest)}
+                  </p>
+                </div>
 
-        <label className="tool-label">
-          <span>Annual interest rate</span>
+                <div className="bg-[var(--surface)] p-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                    Total payment
+                  </p>
 
-          <div className="input-with-suffix">
-            <input
-              type="number"
-              inputMode="decimal"
-              min="0"
-              value={interestRate}
-              onChange={(e) => setInterestRate(e.target.value)}
-              className="tool-input"
+                  <p className="mt-2 text-xl font-bold text-[var(--text-primary)]">
+                    {formatNumber(calculation.totalPayment)}
+                  </p>
+                </div>
+              </div>
+            )}
+          </ResultExplainer>
+        }
+      >
+        <p className="mb-7 text-sm leading-6 text-[var(--text-secondary)]">
+          Enter the loan amount, annual interest rate, and loan tenure.
+        </p>
+
+        <div className="space-y-6">
+          <div>
+            <p className="mb-2 text-sm font-semibold text-[var(--text-primary)]">
+              Loan amount
+            </p>
+
+            <InlineNumberInput
+              value={loanAmount}
+              onChange={setLoanAmount}
+              width="wide"
             />
-
-            <span className="input-suffix">%</span>
           </div>
-        </label>
 
-        <label className="tool-label">
-          <span>Loan tenure</span>
+          <div>
+            <p className="mb-2 text-sm font-semibold text-[var(--text-primary)]">
+              Annual interest rate
+            </p>
 
-          <div className="input-with-suffix">
-            <input
-              type="number"
-              inputMode="decimal"
-              min="0"
-              value={tenureYears}
-              onChange={(e) => setTenureYears(e.target.value)}
-              className="tool-input"
+            <InlineNumberInput
+              value={annualInterestRate}
+              onChange={setAnnualInterestRate}
+              suffix="%"
+              width="small"
             />
-
-            <span className="input-suffix">years</span>
           </div>
-        </label>
-      </div>
 
-      {result && (
-        <>
-          <div className="tool-grid tool-grid-2 mt-6">
-            <div className="result-box">
-              <p className="result-label">Monthly EMI</p>
-              <p className="result-value">{formatNumber(result.emi)}</p>
-            </div>
+          <div>
+            <p className="mb-2 text-sm font-semibold text-[var(--text-primary)]">
+              Loan tenure
+            </p>
 
-            <div className="result-box">
-              <p className="result-label">Total interest</p>
-              <p className="result-value">
-                {formatNumber(result.totalInterest)}
-              </p>
-            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <InlineNumberInput
+                value={loanTenureYears}
+                onChange={setLoanTenureYears}
+                width="small"
+              />
 
-            <div className="result-box">
-              <p className="result-label">Total payment</p>
-              <p className="result-value">
-                {formatNumber(result.totalPayment)}
-              </p>
-            </div>
-
-            <div className="result-box">
-              <p className="result-label">Total months</p>
-              <p className="result-value">{result.months}</p>
+              <span className="text-base font-medium text-[var(--text-secondary)]">
+                years
+              </span>
             </div>
           </div>
-        </>
-      )}
-    </section>
+        </div>
+      </CalculatorShell>
+    </div>
   );
 }

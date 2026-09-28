@@ -2,189 +2,296 @@
 
 import { useMemo, useState } from "react";
 
-function formatNumber(value: number | null) {
-  if (value === null || !Number.isFinite(value)) return "—";
+import CalculatorShell from "@/components/calculator/CalculatorShell";
+import CalculatorTabs from "@/components/calculator/CalculatorTabs";
+import InlineNumberInput from "@/components/calculator/InlineNumberInput";
+import MiniBox from "@/components/calculator/MiniBox";
+import ResultExplainer from "@/components/calculator/ResultExplainer";
+
+type DiscountMode = "percent" | "fixed";
+
+function parseNumber(value: string) {
+  if (value.trim() === "") {
+    return null;
+  }
+
+  const number = Number(value);
+
+  return Number.isFinite(number) ? number : null;
+}
+
+function formatNumber(value: number | null, maximumFractionDigits = 2) {
+  if (value === null || !Number.isFinite(value)) {
+    return "—";
+  }
 
   return value.toLocaleString(undefined, {
-    maximumFractionDigits: 2,
+    maximumFractionDigits,
   });
 }
 
-function NumberField({
-  label,
-  value,
-  onChange,
-  suffix,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  suffix?: string;
-}) {
-  return (
-    <label className="tool-label">
-      <span>{label}</span>
+const discountTabs = [
+  {
+    id: "percent" as const,
+    label: (
+      <span className="flex flex-wrap items-center gap-1.5">
+        <span>Price</span>
+        <MiniBox />
+        <span>with</span>
+        <MiniBox />
+        <span>% off</span>
+      </span>
+    ),
+  },
 
-      {suffix ? (
-        <div className="input-with-suffix">
-          <input
-            type="number"
-            inputMode="decimal"
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            className="tool-input"
-          />
-
-          <span className="input-suffix">{suffix}</span>
-        </div>
-      ) : (
-        <input
-          type="number"
-          inputMode="decimal"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="tool-input"
-        />
-      )}
-    </label>
-  );
-}
-
-function ResultBox({
-  label,
-  value,
-  description,
-}: {
-  label: string;
-  value: number | null;
-  description?: string;
-}) {
-  return (
-    <div className="result-box">
-      <p className="result-label">{label}</p>
-
-      <p className="result-value">{formatNumber(value)}</p>
-
-      {value !== null && description && (
-        <p className="result-description">{description}</p>
-      )}
-    </div>
-  );
-}
+  {
+    id: "fixed" as const,
+    label: (
+      <span className="flex flex-wrap items-center gap-1.5">
+        <span>Price</span>
+        <MiniBox />
+        <span>minus</span>
+        <MiniBox />
+      </span>
+    ),
+  },
+];
 
 export default function DiscountCalculator() {
-  const [originalPrice, setOriginalPrice] = useState("2000");
-  const [discount, setDiscount] = useState("25");
-  const [extraDiscount, setExtraDiscount] = useState("0");
-  const [tax, setTax] = useState("0");
+  const [mode, setMode] = useState<DiscountMode>("percent");
 
-  const result = useMemo(() => {
-    const price = Number(originalPrice);
-    const discountPercent = Number(discount);
-    const extraPercent = Number(extraDiscount);
-    const taxPercent = Number(tax);
+  const [originalPrice, setOriginalPrice] = useState("1000");
 
-    if (
-      originalPrice === "" ||
-      discount === "" ||
-      !Number.isFinite(price) ||
-      !Number.isFinite(discountPercent) ||
-      !Number.isFinite(extraPercent) ||
-      !Number.isFinite(taxPercent) ||
-      price < 0
-    ) {
+  const [discountPercent, setDiscountPercent] = useState("20");
+
+  const [fixedDiscount, setFixedDiscount] = useState("200");
+
+  const calculation = useMemo(() => {
+    const price = parseNumber(originalPrice);
+
+    if (price === null || price < 0) {
       return null;
     }
 
-    const firstDiscountAmount = price * (discountPercent / 100);
-    const priceAfterFirstDiscount = price - firstDiscountAmount;
+    if (mode === "percent") {
+      const discount = parseNumber(discountPercent);
 
-    const extraDiscountAmount = priceAfterFirstDiscount * (extraPercent / 100);
+      if (discount === null || discount < 0) {
+        return null;
+      }
 
-    const priceAfterDiscounts = priceAfterFirstDiscount - extraDiscountAmount;
+      /*
+       * We cap the final price at zero.
+       * So even if someone enters 150%,
+       * the result does not become a negative price.
+       */
+      const rawDiscountAmount = (price * discount) / 100;
 
-    const taxAmount = priceAfterDiscounts * (taxPercent / 100);
-    const finalPrice = priceAfterDiscounts + taxAmount;
+      const finalPrice = Math.max(price - rawDiscountAmount, 0);
 
-    const totalSavings = price - priceAfterDiscounts;
+      const discountAmount = price - finalPrice;
+
+      const effectiveDiscount =
+        price === 0 ? 0 : (discountAmount / price) * 100;
+
+      return {
+        originalPrice: price,
+        discountAmount,
+        finalPrice,
+        effectiveDiscount,
+      };
+    }
+
+    const discount = parseNumber(fixedDiscount);
+
+    if (discount === null || discount < 0) {
+      return null;
+    }
+
+    /*
+     * A fixed discount cannot save more
+     * than the original price.
+     */
+    const discountAmount = Math.min(discount, price);
+
+    const finalPrice = price - discountAmount;
+
+    const effectiveDiscount = price === 0 ? 0 : (discountAmount / price) * 100;
 
     return {
+      originalPrice: price,
+      discountAmount,
       finalPrice,
-      totalSavings,
-      priceAfterDiscounts,
-      taxAmount,
+      effectiveDiscount,
     };
-  }, [originalPrice, discount, extraDiscount, tax]);
+  }, [mode, originalPrice, discountPercent, fixedDiscount]);
+
+  const formula =
+    calculation === null
+      ? undefined
+      : mode === "percent"
+        ? `${originalPrice} × ${discountPercent} ÷ 100 = ${formatNumber(
+            calculation.discountAmount,
+          )} discount`
+        : `${originalPrice} − ${formatNumber(
+            calculation.discountAmount,
+          )} = ${formatNumber(calculation.finalPrice)}`;
+
+  const explanation =
+    calculation === null
+      ? "Enter valid values to calculate the discount."
+      : mode === "percent"
+        ? `A ${discountPercent}% discount on ${originalPrice} saves you ${formatNumber(
+            calculation.discountAmount,
+          )}. The final price is ${formatNumber(calculation.finalPrice)}.`
+        : `A fixed discount of ${formatNumber(
+            calculation.discountAmount,
+          )} reduces the original price of ${originalPrice} to ${formatNumber(
+            calculation.finalPrice,
+          )}.`;
 
   return (
-    <section className="tool-card">
-      <div className="tool-grid tool-grid-2">
-        <NumberField
-          label="Original price"
-          value={originalPrice}
-          onChange={setOriginalPrice}
-        />
+    <div>
+      {/* DISCOUNT MODE TABS */}
+      <CalculatorTabs items={discountTabs} active={mode} onChange={setMode} />
 
-        <NumberField
-          label="Discount"
-          value={discount}
-          onChange={setDiscount}
-          suffix="%"
-        />
+      <CalculatorShell
+        explainer={
+          <ResultExplainer
+            title="Final price after discount"
+            result={formatNumber(calculation?.finalPrice ?? null)}
+            formula={formula}
+            explanation={explanation}
+          >
+            {calculation && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {/* SAVINGS */}
+                <div className="bg-[var(--surface)] p-4">
+                  <p
+                    className="
+                      text-xs font-semibold
+                      uppercase tracking-[0.12em]
+                      text-[var(--text-muted)]
+                    "
+                  >
+                    You save
+                  </p>
 
-        <NumberField
-          label="Extra discount"
-          value={extraDiscount}
-          onChange={setExtraDiscount}
-          suffix="%"
-        />
+                  <p
+                    className="
+                      mt-2
+                      text-xl font-bold
+                      text-[var(--text-primary)]
+                    "
+                  >
+                    {formatNumber(calculation.discountAmount)}
+                  </p>
+                </div>
 
-        <NumberField
-          label="Tax after discount"
-          value={tax}
-          onChange={setTax}
-          suffix="%"
-        />
-      </div>
+                {/* EFFECTIVE DISCOUNT */}
+                <div className="bg-[var(--surface)] p-4">
+                  <p
+                    className="
+                      text-xs font-semibold
+                      uppercase tracking-[0.12em]
+                      text-[var(--text-muted)]
+                    "
+                  >
+                    Effective discount
+                  </p>
 
-      <div className="tool-grid tool-grid-2 mt-6">
-        <ResultBox
-          label="Final price"
-          value={result?.finalPrice ?? null}
-          description={
-            result
-              ? `After discounts and tax, the final price is ${formatNumber(
-                  result.finalPrice,
-                )}.`
-              : undefined
-          }
-        />
+                  <p
+                    className="
+                      mt-2
+                      text-xl font-bold
+                      text-[var(--text-primary)]
+                    "
+                  >
+                    {formatNumber(calculation.effectiveDiscount)}%
+                  </p>
+                </div>
+              </div>
+            )}
+          </ResultExplainer>
+        }
+      >
+        {/* PERCENT DISCOUNT MODE */}
+        {mode === "percent" && (
+          <>
+            <p className="mb-7 text-sm leading-6 text-[var(--text-secondary)]">
+              Enter the original price and the discount percentage.
+            </p>
 
-        <ResultBox
-          label="You save"
-          value={result?.totalSavings ?? null}
-          description={
-            result
-              ? `You save ${formatNumber(
-                  result.totalSavings,
-                )} before tax is added.`
-              : undefined
-          }
-        />
-      </div>
+            <div
+              className="
+                flex flex-wrap
+                items-center
+                gap-x-3 gap-y-4
+                text-xl font-medium
+                text-[var(--text-primary)]
+                sm:text-2xl
+              "
+            >
+              <span className="whitespace-nowrap">Price</span>
 
-      {result && (
-        <div className="formula-box">
-          <p>
-            Price after discounts:{" "}
-            <strong>{formatNumber(result.priceAfterDiscounts)}</strong>
-          </p>
+              <InlineNumberInput
+                value={originalPrice}
+                onChange={setOriginalPrice}
+                width="wide"
+              />
 
-          <p className="mt-2">
-            Tax added: <strong>{formatNumber(result.taxAmount)}</strong>
-          </p>
-        </div>
-      )}
-    </section>
+              <span className="whitespace-nowrap">with</span>
+
+              <InlineNumberInput
+                value={discountPercent}
+                onChange={setDiscountPercent}
+                suffix="%"
+                width="small"
+              />
+
+              <span className="whitespace-nowrap">off</span>
+            </div>
+          </>
+        )}
+
+        {/* FIXED DISCOUNT MODE */}
+        {mode === "fixed" && (
+          <>
+            <p className="mb-7 text-sm leading-6 text-[var(--text-secondary)]">
+              Enter the original price and the amount you want to subtract.
+            </p>
+
+            <div
+              className="
+                flex flex-wrap
+                items-center
+                gap-x-3 gap-y-4
+                text-xl font-medium
+                text-[var(--text-primary)]
+                sm:text-2xl
+              "
+            >
+              <span className="whitespace-nowrap">Price</span>
+
+              <InlineNumberInput
+                value={originalPrice}
+                onChange={setOriginalPrice}
+                width="wide"
+              />
+
+              <span className="whitespace-nowrap">minus</span>
+
+              <InlineNumberInput
+                value={fixedDiscount}
+                onChange={setFixedDiscount}
+                width="wide"
+              />
+
+              <span className="whitespace-nowrap">discount</span>
+            </div>
+          </>
+        )}
+      </CalculatorShell>
+    </div>
   );
 }
