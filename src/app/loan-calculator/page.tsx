@@ -20,7 +20,7 @@ const loanFAQs = [
     question:
       "How is a home or car loan EMI different from a personal loan EMI?",
     answer:
-      "Home and car loans typically involve a down payment, so only the remaining amount is financed. Personal and education loans are usually unsecured with no down payment, so the full amount is financed.",
+      "Home and car loans typically involve a down payment, so only the remaining amount is financed. Personal loans are usually unsecured with no down payment, so the full amount is financed. Education loans may be unsecured or secured depending on the lender, loan amount, and borrower profile.",
   },
   {
     question: "Does a larger down payment reduce my EMI?",
@@ -30,7 +30,7 @@ const loanFAQs = [
   {
     question: "Which loan type usually has the lowest interest rate?",
     answer:
-      "Home loans generally have the lowest interest rates since they are secured against property, followed by car loans. Personal and education loans usually carry higher rates.",
+      "Home loans often have lower rates than unsecured personal loans because they are secured against property, but actual rates vary by lender, borrower profile, loan amount, and market conditions. Some lenders may also require a margin contribution on education loans.",
   },
   {
     question: "Does this calculator include processing fees or insurance?",
@@ -120,11 +120,11 @@ export default function LoanCalculatorPage() {
             </p>
           </Link>
 
-          <Link href="/gst-calculator" className="tool-link-card">
-            <p className="tool-link-title">GST Calculator</p>
+          <Link href="/percentage-calculator" className="tool-link-card">
+            <p className="tool-link-title">Percentage Calculator</p>
 
             <p className="tool-link-description">
-              Add or remove GST from any amount.
+              Calculate percentages and percentage changes.
             </p>
           </Link>
         </div>

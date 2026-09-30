@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: `About ${siteConfig.name}`,
 
   description:
-    "Learn more about Tool Null, a collection of free online calculators and everyday utility tools designed to be simple, fast, and easy to use.",
+    "Learn more about ToolNull, a collection of free online calculators and everyday utility tools designed to be simple, fast, and easy to use.",
 
   alternates: {
     canonical: "/about",

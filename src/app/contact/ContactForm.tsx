@@ -20,7 +20,7 @@ export default function ContactForm() {
     }
 
     const whatsappMessage = [
-      "Hello Tool Null,",
+      "Hello ToolNull,",
       "",
       `Name: ${name.trim() || "Not provided"}`,
       `Topic: ${topic}`,
