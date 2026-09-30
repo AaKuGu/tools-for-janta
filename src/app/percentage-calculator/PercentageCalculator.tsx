@@ -309,7 +309,7 @@ export default function PercentageCalculator() {
             empty.
           </p>
 
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-4 text-xl font-medium text-[var(--text-primary)] sm:text-2xl">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-4 text-base font-medium text-[var(--text-primary)] sm:text-2xl">
             <InlineNumberInput
               value={generalPercent}
               onChange={setGeneralPercent}
@@ -363,7 +363,7 @@ export default function PercentageCalculator() {
             />
           }
         >
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-4 text-xl font-medium text-[var(--text-primary)] sm:text-2xl">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-4 text-base font-medium text-[var(--text-primary)] sm:text-2xl">
             <span className="whitespace-nowrap">What is</span>
 
             <InlineNumberInput
@@ -410,7 +410,7 @@ export default function PercentageCalculator() {
             />
           }
         >
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-4 text-xl font-medium text-[var(--text-primary)] sm:text-2xl">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-4 text-base font-medium text-[var(--text-primary)] sm:text-2xl">
             <InlineNumberInput value={part} onChange={setPart} width="wide" />
 
             <span className="whitespace-nowrap">is what % of</span>
@@ -446,7 +446,7 @@ export default function PercentageCalculator() {
             />
           }
         >
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-4 text-xl font-medium text-[var(--text-primary)] sm:text-2xl">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-4 text-base font-medium text-[var(--text-primary)] sm:text-2xl">
             <InlineNumberInput
               value={knownPart}
               onChange={setKnownPart}
@@ -497,7 +497,7 @@ export default function PercentageCalculator() {
             />
           }
         >
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-4 text-xl font-medium text-[var(--text-primary)] sm:text-2xl">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-4 text-base font-medium text-[var(--text-primary)] sm:text-2xl">
             <span className="whitespace-nowrap">From</span>
 
             <InlineNumberInput
@@ -553,7 +553,7 @@ export default function PercentageCalculator() {
             />
           }
         >
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-4 text-xl font-medium text-[var(--text-primary)] sm:text-2xl">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-4 text-base font-medium text-[var(--text-primary)] sm:text-2xl">
             <span className="whitespace-nowrap">
               Percentage difference between
             </span>

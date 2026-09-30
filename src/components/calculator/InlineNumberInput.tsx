@@ -16,9 +16,9 @@ export default function InlineNumberInput({
   width = "normal",
 }: InlineNumberInputProps) {
   const widthClass = {
-    small: "w-28",
-    normal: "w-32 sm:w-36",
-    wide: "w-36 sm:w-40",
+    small: "w-[92px] sm:w-28",
+    normal: "w-[108px] sm:w-36",
+    wide: "w-[124px] sm:w-40",
   }[width];
 
   return (

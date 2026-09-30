@@ -17,17 +17,21 @@ export default function CalculatorTabs<T extends string>({
   onChange,
 }: CalculatorTabsProps<T>) {
   return (
-    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map((item) => {
-        const isActive = active === item.id;
+    <div>
+      <p className="mb-3 text-sm font-semibold text-[var(--text-secondary)]">
+        Choose a calculation type
+      </p>
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
+        {items.map((item) => {
+          const isActive = active === item.id;
 
-        return (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => onChange(item.id)}
-            className={`
-              group relative min-h-16
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onChange(item.id)}
+              className={`
+              group relative min-h-[52px] min-w-[190px] shrink-0 sm:min-h-16 sm:min-w-0
               overflow-hidden
               border px-4 py-3
               text-left text-sm font-semibold
@@ -38,12 +42,12 @@ export default function CalculatorTabs<T extends string>({
                   : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:border-[var(--brand)]"
               }
             `}
-          >
-            <span className="relative z-10">{item.label}</span>
+            >
+              <span className="relative z-10">{item.label}</span>
 
-            {!isActive && (
-              <span
-                className="
+              {!isActive && (
+                <span
+                  className="
                   absolute bottom-0 left-0
                   h-[3px] w-full
                   origin-left scale-x-0
@@ -51,11 +55,12 @@ export default function CalculatorTabs<T extends string>({
                   transition-transform duration-300
                   group-hover:scale-x-100
                 "
-              />
-            )}
-          </button>
-        );
-      })}
+                />
+              )}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
