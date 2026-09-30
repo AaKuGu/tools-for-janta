@@ -132,19 +132,19 @@ export default function EMICalculatorPage() {
         <h2 className="section-title">Related tools</h2>
 
         <div className="tool-grid tool-grid-2 mt-6">
+          <Link href="/loan-calculator" className="tool-link-card">
+            <p className="tool-link-title">Loan Calculator</p>
+
+            <p className="tool-link-description">
+              Calculate EMI for home, car, personal, and education loans.
+            </p>
+          </Link>
+
           <Link href="/gst-calculator" className="tool-link-card">
             <p className="tool-link-title">GST Calculator</p>
 
             <p className="tool-link-description">
               Add or remove GST from any amount.
-            </p>
-          </Link>
-
-          <Link href="/percentage-calculator" className="tool-link-card">
-            <p className="tool-link-title">Percentage Calculator</p>
-
-            <p className="tool-link-description">
-              Calculate percentages and percentage changes.
             </p>
           </Link>
         </div>

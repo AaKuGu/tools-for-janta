@@ -43,4 +43,11 @@ export const tools: Tool[] = [
     category: "Finance",
     isLive: true,
   },
+  {
+    name: "Loan Calculator",
+    slug: "/loan-calculator",
+    description: "Calculate EMI for home, car, personal, and education loans.",
+    category: "Finance",
+    isLive: true,
+  },
 ];
