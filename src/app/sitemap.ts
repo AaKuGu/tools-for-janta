@@ -11,7 +11,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.9,
     }));
-  
+
+  const staticPages = ["/about", "/contact", "/privacy", "/terms"].map(
+    (path) => ({
+      url: `${siteConfig.url}${path}`,
+      lastModified: new Date(),
+      changeFrequency: "yearly" as const,
+      priority: 0.4,
+    }),
+  );
+
   return [
     {
       url: siteConfig.url,
@@ -20,5 +29,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     ...toolPages,
+    ...staticPages,
   ];
 }

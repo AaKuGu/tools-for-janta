@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: "Loan Calculator - Home, Car, Personal & Education Loan EMI",
 
   description:
-    "Free loan calculator for home, car, personal, and education loans. Calculate EMI, total interest, and total payment based on loan amount, down payment, rate, and tenure.",
+    "Free loan calculator for home, car, personal, and education loans. Estimate EMI, total interest, total payment, and loan cost.",
 
   alternates: {
     canonical: "/loan-calculator",
