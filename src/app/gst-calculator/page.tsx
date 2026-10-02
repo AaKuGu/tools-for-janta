@@ -41,7 +41,7 @@ export default function GSTCalculatorPage() {
       <p className="page-description">
         Add GST to an amount or remove GST from a GST-inclusive price using any
         tax rate.
-      </p>  
+      </p>
 
       <div className="mt-8">
         <GSTCalculator />
