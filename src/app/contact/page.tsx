@@ -1,17 +1,12 @@
-import type { Metadata } from "next";
-
+import { createPageMetadata } from "@/lib/metadata";
 import ContactForm from "./ContactForm";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "Contact ToolNull",
-
   description:
     "Contact ToolNull to report a problem, suggest a new tool, share feedback, or get in touch about our free online calculators and utilities.",
-
-  alternates: {
-    canonical: "/contact",
-  },
-};
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (

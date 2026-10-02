@@ -1,19 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import FAQSection from "@/components/FAQSection";
+import { createPageMetadata } from "@/lib/metadata";
 import LoanCalculator from "./LoanCalculator";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "Loan Calculator - Home, Car, Personal & Education Loan EMI",
-
   description:
     "Free loan calculator for home, car, personal, and education loans. Estimate EMI, total interest, total payment, and loan cost.",
-
-  alternates: {
-    canonical: "/loan-calculator",
-  },
-};
+  path: "/loan-calculator",
+});
 
 const loanFAQs = [
   {

@@ -1,19 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import FAQSection from "@/components/FAQSection";
+import { createPageMetadata } from "@/lib/metadata";
 import DiscountCalculator from "./DiscountCalculator";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "Discount Calculator - Calculate Sale Price & Savings",
-
   description:
     "Free discount calculator to calculate final price, savings, and effective discount using percentage or fixed-amount discounts.",
-
-  alternates: {
-    canonical: "/discount-calculator",
-  },
-};
+  path: "/discount-calculator",
+});
 
 const discountFAQs = [
   {

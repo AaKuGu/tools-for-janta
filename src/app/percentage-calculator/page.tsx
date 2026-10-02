@@ -1,19 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import FAQSection from "@/components/FAQSection";
+import { createPageMetadata } from "@/lib/metadata";
 import PercentageCalculator from "./PercentageCalculator";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "Percentage Calculator - Percentage, Increase & Difference",
-
   description:
     "Free percentage calculator for finding percentages, percentage increase or decrease, percentage difference, and what percent one number is of another.",
-
-  alternates: {
-    canonical: "/percentage-calculator",
-  },
-};
+  path: "/percentage-calculator",
+});
 
 const percentageFAQs = [
   {

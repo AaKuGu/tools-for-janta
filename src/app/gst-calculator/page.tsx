@@ -1,19 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import FAQSection from "@/components/FAQSection";
+import { createPageMetadata } from "@/lib/metadata";
 import GSTCalculator from "./GSTCalculator";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "GST Calculator - Add or Remove GST",
-
   description:
     "Free GST calculator to add GST, remove GST from an inclusive amount, and calculate GST amount, CGST and SGST.",
-
-  alternates: {
-    canonical: "/gst-calculator",
-  },
-};
+  path: "/gst-calculator",
+});
 
 const gstFAQs = [
   {

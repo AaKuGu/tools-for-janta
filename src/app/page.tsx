@@ -1,5 +1,13 @@
 import ToolCard from "@/components/ToolCard";
+import { createPageMetadata } from "@/lib/metadata";
+import { siteConfig } from "@/lib/site";
 import { tools } from "@/lib/tools";
+
+export const metadata = createPageMetadata({
+  title: { absolute: `${siteConfig.name} - Free Online Tools` },
+  description: siteConfig.description,
+  path: "/",
+});
 
 export default function HomePage() {
   const liveTools = tools.filter((tool) => tool.isLive);

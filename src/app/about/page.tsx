@@ -1,17 +1,12 @@
-import type { Metadata } from "next";
-
+import { createPageMetadata } from "@/lib/metadata";
 import { siteConfig } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: `About ${siteConfig.name}`,
-
   description:
     "Learn more about ToolNull, a collection of free online calculators and everyday utility tools designed to be simple, fast, and easy to use.",
-
-  alternates: {
-    canonical: "/about",
-  },
-};
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (

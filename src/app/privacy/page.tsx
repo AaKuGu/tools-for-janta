@@ -1,16 +1,11 @@
-import type { Metadata } from "next";
-
+import { createPageMetadata } from "@/lib/metadata";
 import { siteConfig } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "Privacy Policy",
-
   description: `Privacy Policy for ${siteConfig.name}, including information about data collection, analytics, cookies, and third-party services.`,
-
-  alternates: {
-    canonical: "/privacy",
-  },
-};
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (

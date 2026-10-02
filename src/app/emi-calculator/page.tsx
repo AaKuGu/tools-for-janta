@@ -1,19 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import FAQSection from "@/components/FAQSection";
+import { createPageMetadata } from "@/lib/metadata";
 import EMICalculator from "./EMICalculator";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "EMI Calculator - Calculate Monthly Loan EMI",
-
   description:
     "Free EMI calculator to estimate monthly loan EMI, total interest, total payment, and loan cost using loan amount, interest rate, and tenure.",
-
-  alternates: {
-    canonical: "/emi-calculator",
-  },
-};
+  path: "/emi-calculator",
+});
 
 const emiFAQs = [
   {

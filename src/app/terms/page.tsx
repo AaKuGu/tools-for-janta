@@ -1,17 +1,12 @@
-import type { Metadata } from "next";
-
+import { createPageMetadata } from "@/lib/metadata";
 import { siteConfig } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "Terms of Use",
-
   description:
     "Read the ToolNull Terms of Use covering our free online calculators, utility tools, acceptable use, accuracy, third-party services, and limitations.",
-
-  alternates: {
-    canonical: "/terms",
-  },
-};
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

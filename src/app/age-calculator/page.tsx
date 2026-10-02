@@ -1,19 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import FAQSection from "@/components/FAQSection";
+import { createPageMetadata } from "@/lib/metadata";
 import AgeCalculator from "./AgeCalculator";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "Age Calculator - Calculate Exact Age",
-
   description:
     "Free age calculator to calculate exact age in years, months, and days, along with total days, weeks, months, and time until the next birthday.",
-
-  alternates: {
-    canonical: "/age-calculator",
-  },
-};
+  path: "/age-calculator",
+});
 
 const ageFAQs = [
   {
