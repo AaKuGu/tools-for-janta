@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: "EMI Calculator - Calculate Monthly Loan EMI",
 
   description:
-    "Free EMI calculator to calculate monthly loan EMI, total interest, total payment, and loan tenure.",
+    "Free EMI calculator to estimate monthly loan EMI, total interest, total payment, and loan cost using loan amount, interest rate, and tenure.",
 
   alternates: {
     canonical: "/emi-calculator",

@@ -6,7 +6,7 @@ export const siteConfig = {
   url: "https://www.toolnull.com",
   tagline: "Simple online tools that just work.",
   description:
-    "Free online calculators, converters, image tools, text tools, and useful everyday utilities.",
+    "Free online calculators, converters, text tools, image tools, finance tools, and everyday utilities designed for fast, simple results.",
   // WhatsApp contact number in international format, no + or spaces (e.g. 919999999999)
   contactNumber: "917388958220",
 };

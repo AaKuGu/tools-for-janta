@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: "Contact ToolNull",
 
   description:
-    "Contact ToolNull to report a problem, suggest a new tool, or share feedback.",
+    "Contact ToolNull to report a problem, suggest a new tool, share feedback, or get in touch about our free online calculators and utilities.",
 
   alternates: {
     canonical: "/contact",

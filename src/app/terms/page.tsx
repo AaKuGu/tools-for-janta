@@ -5,7 +5,8 @@ import { siteConfig } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Terms of Use",
 
-  description: `Terms of Use for ${siteConfig.name} and its free online calculators and utility tools.`,
+  description:
+    "Read the ToolNull Terms of Use covering our free online calculators, utility tools, acceptable use, accuracy, third-party services, and limitations.",
 
   alternates: {
     canonical: "/terms",
