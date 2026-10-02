@@ -27,7 +27,6 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     title: `${siteConfig.name} - Free Online Tools`,
     description: siteConfig.description,
-    url: siteConfig.url,
     images: [
       {
         url: "/og-image.png",
