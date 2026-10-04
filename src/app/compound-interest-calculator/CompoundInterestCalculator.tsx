@@ -15,10 +15,25 @@ type Frequency =
   | "weekly"
   | "daily";
 
-const frequencyOptions: { id: Frequency; label: string; periodsPerYear: number; periodLabel: string }[] = [
+const frequencyOptions: {
+  id: Frequency;
+  label: string;
+  periodsPerYear: number;
+  periodLabel: string;
+}[] = [
   { id: "annually", label: "Annually", periodsPerYear: 1, periodLabel: "year" },
-  { id: "semiannually", label: "Semi-annually", periodsPerYear: 2, periodLabel: "half-year" },
-  { id: "quarterly", label: "Quarterly", periodsPerYear: 4, periodLabel: "quarter" },
+  {
+    id: "semiannually",
+    label: "Semi-annually",
+    periodsPerYear: 2,
+    periodLabel: "half-year",
+  },
+  {
+    id: "quarterly",
+    label: "Quarterly",
+    periodsPerYear: 4,
+    periodLabel: "quarter",
+  },
   { id: "monthly", label: "Monthly", periodsPerYear: 12, periodLabel: "month" },
   { id: "weekly", label: "Weekly", periodsPerYear: 52, periodLabel: "week" },
   { id: "daily", label: "Daily", periodsPerYear: 365, periodLabel: "day" },
@@ -192,7 +207,11 @@ export default function CompoundInterestCalculator() {
             </p>
 
             <div className="flex flex-wrap items-center gap-3">
-              <InlineNumberInput value={years} onChange={setYears} width="small" />
+              <InlineNumberInput
+                value={years}
+                onChange={setYears}
+                width="small"
+              />
 
               <span className="text-base font-medium text-[var(--text-secondary)]">
                 years

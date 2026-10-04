@@ -57,16 +57,14 @@ export default function CompoundInterestCalculatorPage() {
           already accumulated.
         </p>
 
-        <div className="formula-box">
-          A = P × (1 + r/n)^(n×t)
-        </div>
+        <div className="formula-box">A = P × (1 + r/n)^(n×t)</div>
 
         <p className="body-copy">
           Here, A is the final amount, P is the principal, r is the annual
           interest rate, n is the number of times interest compounds per year,
-          and t is the duration in years. C is the contribution made at the
-          end of each compounding period. If you add a regular contribution
-          each period, it is added on top of this growth.
+          and t is the duration in years. C is the contribution made at the end
+          of each compounding period. If you add a regular contribution each
+          period, it is added on top of this growth.
         </p>
       </section>
 
@@ -81,8 +79,8 @@ export default function CompoundInterestCalculatorPage() {
           </p>
 
           <p className="body-copy">
-            The investment compounds 12 times a year for 10 years, which is
-            120 total periods.
+            The investment compounds 12 times a year for 10 years, which is 120
+            total periods.
           </p>
 
           <p className="mt-4 font-semibold">
@@ -110,8 +108,8 @@ export default function CompoundInterestCalculatorPage() {
 
             <p className="body-copy">
               Compounding more often, such as monthly or daily instead of
-              annually, slightly increases the final amount for the same
-              nominal rate.
+              annually, slightly increases the final amount for the same nominal
+              rate.
             </p>
           </div>
 
@@ -128,9 +126,9 @@ export default function CompoundInterestCalculatorPage() {
             <h3 className="font-semibold">Regular contributions</h3>
 
             <p className="body-copy">
-              Adding a fixed amount every compounding period, such as a
-              monthly deposit, can substantially increase the final amount
-              compared to a one-time investment alone.
+              Adding a fixed amount every compounding period, such as a monthly
+              deposit, can substantially increase the final amount compared to a
+              one-time investment alone.
             </p>
           </div>
         </div>
