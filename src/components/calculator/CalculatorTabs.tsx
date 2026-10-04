@@ -9,18 +9,20 @@ type CalculatorTabsProps<T extends string> = {
   items: CalculatorTab<T>[];
   active: T;
   onChange: (id: T) => void;
+  label?: string;
 };
 
 export default function CalculatorTabs<T extends string>({
   items,
   active,
   onChange,
+  label = "calculation type",
 }: CalculatorTabsProps<T>) {
   return (
     <div>
       <p className="mb-3 text-sm font-semibold text-[var(--text-secondary)]">
-        <span className="sm:hidden">Swipe to choose a calculation type</span>
-        <span className="hidden sm:inline">Choose a calculation type</span>
+        <span className="sm:hidden">Swipe to choose a {label}</span>
+        <span className="hidden sm:inline">Choose a {label}</span>
       </p>
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
         {items.map((item) => {

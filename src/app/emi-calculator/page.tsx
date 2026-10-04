@@ -143,6 +143,14 @@ export default function EMICalculatorPage() {
               Add or remove GST from any amount.
             </p>
           </Link>
+
+          <Link href="/compound-interest-calculator" className="tool-link-card">
+            <p className="tool-link-title">Compound Interest Calculator</p>
+
+            <p className="tool-link-description">
+              Calculate investment growth and total interest earned.
+            </p>
+          </Link>
         </div>
       </section>
     </main>

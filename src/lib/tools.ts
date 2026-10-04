@@ -50,4 +50,12 @@ export const tools: Tool[] = [
     category: "Finance",
     isLive: true,
   },
+  {
+    name: "Compound Interest Calculator",
+    slug: "/compound-interest-calculator",
+    description:
+      "Calculate investment growth, total interest, and final amount with compounding.",
+    category: "Finance",
+    isLive: true,
+  },
 ];
