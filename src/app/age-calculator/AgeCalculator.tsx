@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 
 import CalculatorShell from "@/components/calculator/CalculatorShell";
 import DateInput from "@/components/calculator/DateInput";
@@ -20,6 +20,12 @@ function getTodayString() {
   const day = String(today.getDate()).padStart(2, "0");
 
   return `${year}-${month}-${day}`;
+}
+
+function subscribeToToday(onChange: () => void) {
+  window.addEventListener("focus", onChange);
+
+  return () => window.removeEventListener("focus", onChange);
 }
 
 function parseDate(value: string): DateParts | null {
@@ -51,7 +57,9 @@ function parseDate(value: string): DateParts | null {
 }
 
 function daysInMonth(year: number, month: number) {
-  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const date = new Date(0);
+  date.setUTCFullYear(year, month, 0);
+  return date.getUTCDate();
 }
 
 function compareDates(a: DateParts, b: DateParts) {
@@ -89,26 +97,39 @@ function addToBirthDate(
 }
 
 function differenceInDays(from: DateParts, to: DateParts) {
-  const start = Date.UTC(from.year, from.month - 1, from.day);
+  const start = new Date(0);
+  start.setUTCFullYear(from.year, from.month - 1, from.day);
 
-  const end = Date.UTC(to.year, to.month - 1, to.day);
+  const end = new Date(0);
+  end.setUTCFullYear(to.year, to.month - 1, to.day);
 
-  return Math.floor((end - start) / 86_400_000);
+  return Math.floor((end.getTime() - start.getTime()) / 86_400_000);
 }
 
 function formatNumber(value: number) {
-  return value.toLocaleString();
+  return value.toLocaleString("en-US");
 }
 
 function formatReadableDate(date: DateParts) {
-  const utcDate = new Date(Date.UTC(date.year, date.month - 1, date.day));
+  const utcDate = new Date(0);
+  utcDate.setUTCFullYear(date.year, date.month - 1, date.day);
 
-  return utcDate.toLocaleDateString(undefined, {
+  return utcDate.toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",
     timeZone: "UTC",
   });
+}
+
+function formatAge(years: number, months: number, days: number) {
+  const formatUnit = (value: number, unit: string) =>
+    `${value} ${unit}${value === 1 ? "" : "s"}`;
+
+  return `${formatUnit(years, "year")}, ${formatUnit(
+    months,
+    "month",
+  )}, ${formatUnit(days, "day")}`;
 }
 
 function calculateAge(birth: DateParts, target: DateParts) {
@@ -155,12 +176,23 @@ function calculateAge(birth: DateParts, target: DateParts) {
   };
 }
 
-export default function AgeCalculator() {
-  const today = getTodayString();
+export default function AgeCalculator({
+  initialTargetDate,
+}: {
+  initialTargetDate: string;
+}) {
+  const today = useSyncExternalStore(
+    subscribeToToday,
+    getTodayString,
+    () => initialTargetDate,
+  );
 
   const [birthDate, setBirthDate] = useState("2000-01-01");
 
-  const [targetDate, setTargetDate] = useState(today);
+  const [selectedTargetDate, setSelectedTargetDate] = useState<string | null>(
+    null,
+  );
+  const targetDate = selectedTargetDate ?? today;
 
   const calculation = useMemo(() => {
     const birth = parseDate(birthDate);
@@ -195,7 +227,7 @@ export default function AgeCalculator() {
   }, [birthDate, targetDate]);
 
   const ageResult = calculation
-    ? `${calculation.years} years, ${calculation.months} months, ${calculation.days} days`
+    ? formatAge(calculation.years, calculation.months, calculation.days)
     : "—";
 
   const formula =
@@ -212,7 +244,11 @@ export default function AgeCalculator() {
         : "Choose a valid date of birth and calculation date."
       : `Someone born on ${formatReadableDate(
           calculation.birth,
-        )} is ${calculation.years} years, ${calculation.months} months, and ${calculation.days} days old on ${formatReadableDate(
+        )} is ${formatAge(
+          calculation.years,
+          calculation.months,
+          calculation.days,
+        )} old on ${formatReadableDate(
           calculation.target,
         )}.`;
 
@@ -260,11 +296,15 @@ export default function AgeCalculator() {
         <div className="space-y-7">
           {/* DATE OF BIRTH */}
           <div>
-            <label className="mb-2 block text-sm font-semibold text-[var(--text-primary)]">
+            <label
+              htmlFor="birth-date"
+              className="mb-2 block text-sm font-semibold text-[var(--text-primary)]"
+            >
               Date of birth
             </label>
 
             <DateInput
+              id="birth-date"
               value={birthDate}
               onChange={setBirthDate}
               max={targetDate}
@@ -273,19 +313,23 @@ export default function AgeCalculator() {
 
           {/* AGE ON DATE */}
           <div>
-            <label className="mb-2 block text-sm font-semibold text-[var(--text-primary)]">
+            <label
+              htmlFor="target-date"
+              className="mb-2 block text-sm font-semibold text-[var(--text-primary)]"
+            >
               Calculate age on
             </label>
 
             <DateInput
+              id="target-date"
               value={targetDate}
-              onChange={setTargetDate}
+              onChange={setSelectedTargetDate}
               min={birthDate}
             />
 
             <button
               type="button"
-              onClick={() => setTargetDate(today)}
+              onClick={() => setSelectedTargetDate(getTodayString())}
               className="
                 ml-0 mt-3
                 border border-[var(--border)]

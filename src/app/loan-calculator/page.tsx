@@ -64,8 +64,8 @@ export default function LoanCalculatorPage() {
 
         <p className="body-copy">
           Here, P is the loan principal (loan amount after down payment), R is
-          the monthly interest rate, and n is the total number of monthly
-          payments.
+          the monthly interest rate (annual rate ÷ 12 ÷ 100), and n is the
+          total number of monthly payments. When R is 0, EMI = P ÷ n.
         </p>
       </section>
 

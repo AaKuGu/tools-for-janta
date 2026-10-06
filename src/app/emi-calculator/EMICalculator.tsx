@@ -50,18 +50,33 @@ export default function EMICalculator() {
     const months = years * 12;
     const monthlyRate = annualRate / 12 / 100;
 
+    if (!Number.isFinite(months)) {
+      return null;
+    }
+
     let emi: number;
 
     if (monthlyRate === 0) {
       emi = principal / months;
     } else {
-      const growth = Math.pow(1 + monthlyRate, months);
+      const denominator = -Math.expm1(
+        -months * Math.log1p(monthlyRate),
+      );
 
-      emi = (principal * monthlyRate * growth) / (growth - 1);
+      emi = (principal * monthlyRate) / denominator;
     }
 
     const totalPayment = emi * months;
-    const totalInterest = totalPayment - principal;
+    const totalInterest = Math.max(totalPayment - principal, 0);
+
+    if (
+      !Number.isFinite(monthlyRate) ||
+      !Number.isFinite(emi) ||
+      !Number.isFinite(totalPayment) ||
+      !Number.isFinite(totalInterest)
+    ) {
+      return null;
+    }
 
     return {
       principal,
@@ -140,6 +155,7 @@ export default function EMICalculator() {
             <InlineNumberInput
               value={loanAmount}
               onChange={setLoanAmount}
+              ariaLabel="Loan amount"
               width="wide"
             />
           </div>
@@ -152,6 +168,7 @@ export default function EMICalculator() {
             <InlineNumberInput
               value={annualInterestRate}
               onChange={setAnnualInterestRate}
+              ariaLabel="Annual interest rate"
               suffix="%"
               width="small"
             />
@@ -166,6 +183,7 @@ export default function EMICalculator() {
               <InlineNumberInput
                 value={loanTenureYears}
                 onChange={setLoanTenureYears}
+                ariaLabel="Loan tenure in years"
                 width="small"
               />
 

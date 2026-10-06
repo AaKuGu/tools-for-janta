@@ -7,7 +7,7 @@ import AgeCalculator from "./AgeCalculator";
 export const metadata = createPageMetadata({
   title: "Age Calculator - Calculate Exact Age",
   description:
-    "Free age calculator to calculate exact age in years, months, and days, along with total days, weeks, months, and time until the next birthday.",
+    "Free age calculator to calculate exact age in years, months, and days, plus total completed months and calendar days.",
   path: "/age-calculator",
 });
 
@@ -35,17 +35,19 @@ const ageFAQs = [
 ];
 
 export default function AgeCalculatorPage() {
+  const initialTargetDate = new Date().toISOString().slice(0, 10);
+
   return (
     <main className="tool-container">
       <h1 className="page-title">Age Calculator</h1>
 
       <p className="page-description">
-        Calculate your exact age in years, months, and days, along with useful
-        age statistics and time until your next birthday.
+        Calculate your exact age in years, months, and days, plus total
+        completed months and calendar days.
       </p>
 
       <div className="mt-8">
-        <AgeCalculator />
+        <AgeCalculator initialTargetDate={initialTargetDate} />
       </div>
 
       <section className="section">
@@ -94,33 +96,24 @@ export default function AgeCalculatorPage() {
       </section>
 
       <section className="section">
-        <h2 className="section-title">What else does the calculator show?</h2>
+        <h2 className="section-title">Additional age totals</h2>
 
         <div className="mt-6 space-y-6">
           <div>
             <h3 className="font-semibold">Total months</h3>
 
             <p className="body-copy">
-              This gives an approximate count of how many complete months have
-              passed since the date of birth.
+              This is the number of complete calendar months between the date
+              of birth and the selected date.
             </p>
           </div>
 
           <div>
-            <h3 className="font-semibold">Total weeks and days</h3>
+            <h3 className="font-semibold">Total days</h3>
 
             <p className="body-copy">
-              The calculator also shows the total number of weeks and calendar
-              days between the two selected dates.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="font-semibold">Next birthday</h3>
-
-            <p className="body-copy">
-              You can also see how many days remain until the next birthday
-              based on the selected target date.
+              This is the number of calendar days between the two selected
+              dates.
             </p>
           </div>
         </div>

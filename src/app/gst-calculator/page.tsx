@@ -29,7 +29,7 @@ const gstFAQs = [
   {
     question: "Can I use a custom GST rate?",
     answer:
-      "Yes. Enter any percentage in the GST rate field instead of using one of the preset buttons.",
+      "Yes. Enter any non-negative percentage in the GST rate field instead of using one of the preset buttons.",
   },
 ];
 
@@ -40,7 +40,7 @@ export default function GSTCalculatorPage() {
 
       <p className="page-description">
         Add GST to an amount or remove GST from a GST-inclusive price using any
-        tax rate.
+        non-negative tax rate.
       </p>
 
       <div className="mt-8">

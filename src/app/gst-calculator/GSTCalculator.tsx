@@ -75,6 +75,10 @@ export default function GSTCalculator() {
       const gstAmount = (value * rate) / 100;
       const finalAmount = value + gstAmount;
 
+      if (!Number.isFinite(gstAmount) || !Number.isFinite(finalAmount)) {
+        return null;
+      }
+
       return {
         baseAmount: value,
         gstAmount,
@@ -90,6 +94,10 @@ export default function GSTCalculator() {
 
     const baseAmount = value / divisor;
     const gstAmount = value - baseAmount;
+
+    if (!Number.isFinite(baseAmount) || !Number.isFinite(gstAmount)) {
+      return null;
+    }
 
     return {
       baseAmount,
@@ -121,6 +129,7 @@ export default function GSTCalculator() {
         : `${amount} includes ${gstRate}% GST. The amount before GST is ${formatNumber(
             calculation.baseAmount,
           )}, and the GST portion is ${formatNumber(calculation.gstAmount)}.`;
+  const isCustomRate = !gstRates.includes(Number(gstRate));
 
   return (
     <div>
@@ -181,6 +190,7 @@ export default function GSTCalculator() {
               <button
                 key={rate}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => setGstRate(String(rate))}
                 className={`
                   min-h-10
@@ -201,6 +211,7 @@ export default function GSTCalculator() {
 
           <button
             type="button"
+            aria-pressed={isCustomRate}
             onClick={() => setGstRate("")}
             className={`
               min-h-10
@@ -208,7 +219,7 @@ export default function GSTCalculator() {
               text-sm font-semibold
               transition-all duration-200
               ${
-                gstRate !== "" && !gstRates.includes(Number(gstRate))
+                isCustomRate
                   ? "border-[var(--brand)] bg-[var(--brand)] text-white"
                   : "border-[var(--border)] bg-white text-[var(--text-primary)] hover:border-[var(--brand)]"
               }
@@ -223,6 +234,7 @@ export default function GSTCalculator() {
             <InlineNumberInput
               value={amount}
               onChange={setAmount}
+              ariaLabel="Amount"
               width="wide"
             />
 
@@ -231,6 +243,7 @@ export default function GSTCalculator() {
             <InlineNumberInput
               value={gstRate}
               onChange={setGstRate}
+              ariaLabel="GST rate"
               suffix="%"
               width="small"
             />
@@ -246,6 +259,7 @@ export default function GSTCalculator() {
             <InlineNumberInput
               value={gstRate}
               onChange={setGstRate}
+              ariaLabel="GST rate"
               suffix="%"
               width="small"
             />
@@ -255,6 +269,7 @@ export default function GSTCalculator() {
             <InlineNumberInput
               value={amount}
               onChange={setAmount}
+              ariaLabel="GST-inclusive amount"
               width="wide"
             />
           </div>

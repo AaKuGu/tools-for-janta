@@ -69,7 +69,7 @@ function formatNumber(value: number | null, maximumFractionDigits = 2) {
     return "—";
   }
 
-  return value.toLocaleString(undefined, {
+  return value.toLocaleString("en-US", {
     maximumFractionDigits,
   });
 }
@@ -102,12 +102,13 @@ export default function LoanCalculator() {
 
   const calculation = useMemo(() => {
     const totalAmount = parseNumber(amount);
-    const down = preset.hasDownPayment ? (parseNumber(downPayment) ?? 0) : 0;
+    const down = preset.hasDownPayment ? parseNumber(downPayment) : 0;
     const annualRate = parseNumber(annualInterestRate);
     const years = parseNumber(loanTenureYears);
 
     if (
       totalAmount === null ||
+      down === null ||
       annualRate === null ||
       years === null ||
       totalAmount <= 0 ||
@@ -123,18 +124,24 @@ export default function LoanCalculator() {
     const months = years * 12;
     const monthlyRate = annualRate / 12 / 100;
 
-    let emi: number;
-
-    if (monthlyRate === 0) {
-      emi = principal / months;
-    } else {
-      const growth = Math.pow(1 + monthlyRate, months);
-
-      emi = (principal * monthlyRate * growth) / (growth - 1);
+    if (!Number.isFinite(months)) {
+      return null;
     }
 
+    const emi =
+      monthlyRate === 0
+        ? principal / months
+        : principal * monthlyRate /
+          -Math.expm1(-months * Math.log1p(monthlyRate));
+
     const totalPayment = emi * months;
-    const totalInterest = totalPayment - principal;
+    const totalInterest = Math.max(0, totalPayment - principal);
+
+    if (
+      ![principal, emi, totalPayment, totalInterest].every(Number.isFinite)
+    ) {
+      return null;
+    }
 
     return {
       principal,
@@ -147,10 +154,14 @@ export default function LoanCalculator() {
 
   const explanation =
     calculation === null
-      ? "Enter a valid loan amount, interest rate, and loan tenure."
+      ? preset.hasDownPayment
+        ? "Enter a valid total cost, down payment, interest rate, and loan tenure."
+        : "Enter a valid loan amount, interest rate, and loan tenure."
       : `For a ${preset.label.toLowerCase()} of ${formatNumber(
           calculation.principal,
-        )} at ${annualInterestRate}% annual interest for ${loanTenureYears} years, the estimated monthly EMI is ${formatNumber(
+        )} at ${annualInterestRate}% annual interest for ${loanTenureYears} ${
+          parseNumber(loanTenureYears) === 1 ? "year" : "years"
+        }, the estimated monthly EMI is ${formatNumber(
           calculation.emi,
         )}.`;
 
@@ -170,7 +181,11 @@ export default function LoanCalculator() {
           <ResultExplainer
             title="Estimated monthly EMI"
             result={formatNumber(calculation?.emi ?? null)}
-            formula="EMI = P × r × (1 + r)ⁿ ÷ ((1 + r)ⁿ − 1)"
+            formula={
+              parseNumber(annualInterestRate) === 0
+                ? "EMI = P ÷ n (when r = 0)"
+                : "EMI = P × r × (1 + r)ⁿ ÷ ((1 + r)ⁿ − 1)"
+            }
             explanation={explanation}
           >
             {calculation && (
@@ -224,6 +239,7 @@ export default function LoanCalculator() {
             <InlineNumberInput
               value={amount}
               onChange={setAmount}
+              ariaLabel={preset.hasDownPayment ? "Total cost" : "Loan amount"}
               width="wide"
             />
           </div>
@@ -237,6 +253,7 @@ export default function LoanCalculator() {
               <InlineNumberInput
                 value={downPayment}
                 onChange={setDownPayment}
+                ariaLabel="Down payment"
                 width="wide"
               />
             </div>
@@ -250,6 +267,7 @@ export default function LoanCalculator() {
             <InlineNumberInput
               value={annualInterestRate}
               onChange={setAnnualInterestRate}
+              ariaLabel="Annual interest rate (%)"
               suffix="%"
               width="small"
             />
@@ -264,6 +282,7 @@ export default function LoanCalculator() {
               <InlineNumberInput
                 value={loanTenureYears}
                 onChange={setLoanTenureYears}
+                ariaLabel="Loan tenure (years)"
                 width="small"
               />
 

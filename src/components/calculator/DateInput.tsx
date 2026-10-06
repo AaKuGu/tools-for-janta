@@ -1,4 +1,5 @@
 type DateInputProps = {
+  id: string;
   value: string;
   onChange: (value: string) => void;
   max?: string;
@@ -6,6 +7,7 @@ type DateInputProps = {
 };
 
 export default function DateInput({
+  id,
   value,
   onChange,
   max,
@@ -13,6 +15,7 @@ export default function DateInput({
 }: DateInputProps) {
   return (
     <input
+      id={id}
       type="date"
       value={value}
       max={max}
