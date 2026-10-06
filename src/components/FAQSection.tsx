@@ -21,7 +21,7 @@ export default function FAQSection({
       <h2 className="section-title mt-2">{title}</h2>
 
       <div className="mt-6 border-t border-[var(--border)]">
-        {items.map((item, index) => (
+        {items.map((item) => (
           <details
             key={item.question}
             className="group border-b border-[var(--border)]"

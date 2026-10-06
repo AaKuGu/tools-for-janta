@@ -37,7 +37,7 @@ export default function ResultExplainer({
         {eyebrow}
       </p>
 
-      <h3
+      <h2
         className="
           mt-4
           text-xl font-bold
@@ -48,7 +48,7 @@ export default function ResultExplainer({
         "
       >
         {title}
-      </h3>
+      </h2>
 
       <p
         className="

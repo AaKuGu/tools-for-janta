@@ -78,11 +78,11 @@ export default function PercentageCalculatorPage() {
 
             <p className="body-copy">
               Subtract the original value from the new value, divide by the
-              original value, then multiply by 100.
+              absolute value of the original value, then multiply by 100.
             </p>
 
             <div className="formula-box">
-              Percentage change = ((New − Original) ÷ Original) × 100
+              Percentage change = ((New − Original) ÷ |Original|) × 100
             </div>
           </div>
 

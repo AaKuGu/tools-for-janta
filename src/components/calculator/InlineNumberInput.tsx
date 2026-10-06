@@ -1,6 +1,7 @@
 type InlineNumberInputProps = {
   value: string;
   onChange: (value: string) => void;
+  ariaLabel?: string;
   suffix?: string;
   prefix?: string;
   placeholder?: string;
@@ -10,6 +11,7 @@ type InlineNumberInputProps = {
 export default function InlineNumberInput({
   value,
   onChange,
+  ariaLabel,
   suffix,
   prefix,
   placeholder,
@@ -40,6 +42,7 @@ export default function InlineNumberInput({
       <input
         type="number"
         inputMode="decimal"
+        aria-label={ariaLabel}
         value={value}
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}

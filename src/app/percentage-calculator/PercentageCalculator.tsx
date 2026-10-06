@@ -241,14 +241,11 @@ export default function PercentageCalculator() {
     return (Math.abs(a - b) / average) * 100;
   }, [differenceA, differenceB]);
 
-  const changeResult =
+  const formattedPercentageChange =
     percentageChange === null
-      ? "—"
-      : percentageChange > 0
-        ? `${formatNumber(percentageChange)}% increase`
-        : percentageChange < 0
-          ? `${formatNumber(Math.abs(percentageChange))}% decrease`
-          : "No change";
+      ? null
+      : `${percentageChange > 0 ? "+" : ""}${formatNumber(percentageChange)}%`;
+  const changeResult = formattedPercentageChange ?? "—";
 
   return (
     <div>
@@ -313,6 +310,7 @@ export default function PercentageCalculator() {
             <InlineNumberInput
               value={generalPercent}
               onChange={setGeneralPercent}
+              ariaLabel="Percentage"
               suffix="%"
               placeholder="?"
               width="small"
@@ -323,6 +321,7 @@ export default function PercentageCalculator() {
             <InlineNumberInput
               value={generalBase}
               onChange={setGeneralBase}
+              ariaLabel="Base value"
               placeholder="?"
               width="wide"
             />
@@ -332,6 +331,7 @@ export default function PercentageCalculator() {
             <InlineNumberInput
               value={generalResult}
               onChange={setGeneralResult}
+              ariaLabel="Result value"
               placeholder="?"
               width="wide"
             />
@@ -369,6 +369,7 @@ export default function PercentageCalculator() {
             <InlineNumberInput
               value={percent}
               onChange={setPercent}
+              ariaLabel="Percentage"
               suffix="%"
               width="small"
             />
@@ -378,6 +379,7 @@ export default function PercentageCalculator() {
             <InlineNumberInput
               value={ofNumber}
               onChange={setOfNumber}
+              ariaLabel="Number"
               width="wide"
             />
 
@@ -411,11 +413,21 @@ export default function PercentageCalculator() {
           }
         >
           <div className="flex flex-wrap items-center gap-x-3 gap-y-4 text-base font-medium text-[var(--text-primary)] sm:text-2xl">
-            <InlineNumberInput value={part} onChange={setPart} width="wide" />
+            <InlineNumberInput
+              value={part}
+              onChange={setPart}
+              ariaLabel="Part value"
+              width="wide"
+            />
 
             <span className="whitespace-nowrap">is what % of</span>
 
-            <InlineNumberInput value={whole} onChange={setWhole} width="wide" />
+            <InlineNumberInput
+              value={whole}
+              onChange={setWhole}
+              ariaLabel="Whole value"
+              width="wide"
+            />
 
             <span>?</span>
           </div>
@@ -450,6 +462,7 @@ export default function PercentageCalculator() {
             <InlineNumberInput
               value={knownPart}
               onChange={setKnownPart}
+              ariaLabel="Known value"
               width="wide"
             />
 
@@ -458,6 +471,7 @@ export default function PercentageCalculator() {
             <InlineNumberInput
               value={knownPercent}
               onChange={setKnownPercent}
+              ariaLabel="Known percentage"
               suffix="%"
               width="small"
             />
@@ -477,21 +491,15 @@ export default function PercentageCalculator() {
               formula={
                 percentageChange === null
                   ? undefined
-                  : `(${newValue} − ${originalValue}) ÷ ${originalValue} × 100 = ${formatNumber(
-                      percentageChange,
-                    )}%`
+                  : `(${newValue} − ${originalValue}) ÷ |${originalValue}| × 100 = ${formattedPercentageChange}`
               }
               explanation={
                 percentageChange === null
                   ? "Enter an original value other than zero and a new value."
                   : percentageChange > 0
-                    ? `The value increased from ${originalValue} to ${newValue}, which is an increase of ${formatNumber(
-                        percentageChange,
-                      )}%.`
+                    ? `The value increased from ${originalValue} to ${newValue}, which is a percentage change of ${formattedPercentageChange}.`
                     : percentageChange < 0
-                      ? `The value decreased from ${originalValue} to ${newValue}, which is a decrease of ${formatNumber(
-                          Math.abs(percentageChange),
-                        )}%.`
+                      ? `The value decreased from ${originalValue} to ${newValue}, which is a percentage change of ${formattedPercentageChange}.`
                       : "The two values are equal, so there is no percentage change."
               }
             />
@@ -503,6 +511,7 @@ export default function PercentageCalculator() {
             <InlineNumberInput
               value={originalValue}
               onChange={setOriginalValue}
+              ariaLabel="Original value"
               width="wide"
             />
 
@@ -511,6 +520,7 @@ export default function PercentageCalculator() {
             <InlineNumberInput
               value={newValue}
               onChange={setNewValue}
+              ariaLabel="New value"
               width="wide"
             />
 
@@ -561,6 +571,7 @@ export default function PercentageCalculator() {
             <InlineNumberInput
               value={differenceA}
               onChange={setDifferenceA}
+              ariaLabel="First value"
               width="wide"
             />
 
@@ -569,6 +580,7 @@ export default function PercentageCalculator() {
             <InlineNumberInput
               value={differenceB}
               onChange={setDifferenceB}
+              ariaLabel="Second value"
               width="wide"
             />
 
