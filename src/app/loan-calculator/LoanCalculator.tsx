@@ -157,7 +157,7 @@ export default function LoanCalculator() {
       ? preset.hasDownPayment
         ? "Enter a valid total cost, down payment, interest rate, and loan tenure."
         : "Enter a valid loan amount, interest rate, and loan tenure."
-      : `For a ${preset.label.toLowerCase()} of ${formatNumber(
+      : `For ${loanType === "education" ? "an" : "a"} ${preset.label.toLowerCase()} of ${formatNumber(
           calculation.principal,
         )} at ${annualInterestRate}% annual interest for ${loanTenureYears} ${
           parseNumber(loanTenureYears) === 1 ? "year" : "years"

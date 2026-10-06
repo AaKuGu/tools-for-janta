@@ -2,7 +2,11 @@
 
 Use this checklist before releasing every ToolNull tool page.
 
-**Check types:** **[Code]** verify in source or automated tests; **[Review]** inspect manually or use assistive technology; **[External]** verify with production data or external tools.
+**Check types:**  
+**[Code]** verify in source or automated tests  
+**[Test]** verify using browser/Playwright or automated testing  
+**[Review]** inspect manually or use assistive technology  
+**[External]** verify with production data or external tools
 
 ## Tool UX
 
@@ -56,9 +60,65 @@ Use this checklist before releasing every ToolNull tool page.
 - [ ] [Test] Test normal calculations and representative real-world examples.
 - [ ] [Test] Test relevant edge cases, such as zero/negative values, empty inputs, large values, invalid ranges, and division by zero.
 - [ ] [Test] Compare calculated results with displayed formulas and explanations for mathematical consistency.
+- [ ] [Test] Use Playwright or the available browser-testing setup for representative normal and edge-case tests where practical.
 - [ ] [Review/Test] Test the page on mobile and desktop.
 - [ ] [Code/Review] Check accessible names and keyboard operation; use assistive technology where appropriate.
-- [ ] [Code] Run `npx tsc --noEmit`, the available lint command, and the production build.
+- [ ] [Code] Run `npx tsc --noEmit`.
+- [ ] [Code] Run the available lint command.
+- [ ] [Code] Run the production build.
+- [ ] [Code] Run `git diff --check`.
 - [ ] [Code] Check the sitemap, internal links, and metadata, including canonical and Open Graph tags.
-- [ ] [Review] Manually verify the deployed page.
+- [ ] [Review] Manually verify the deployed page where applicable.
 - [ ] [External/Review] Record checks that require external tools, production data, or human judgment; do not assume they pass.
+
+## Shared Component Safety
+
+- [ ] [Code/Review] If a shared component is changed, identify all affected tool routes.
+- [ ] [Test] Regression-test representative previously stable tools after shared-component changes.
+- [ ] [Test] Confirm no accessibility, layout, interaction, or calculation regressions were introduced.
+
+## Final Report Format
+
+After completing the audit, fixes, tests, or quality checks:
+
+- Always provide the entire final report inside **one single fenced code block**.
+- Do not split the final report across normal prose and multiple code blocks.
+- The code block must contain the complete report so it can be copied in one click.
+- Use plain text or Markdown inside the code block.
+- Include all relevant findings, fixes, test results, changed files, validation results, and remaining review items.
+- Do not omit important failures or `NEEDS REVIEW` items for brevity.
+- Do not include commentary outside the final report unless explicitly requested.
+
+Use this structure where applicable:
+
+TOOLNULL TOOL AUDIT / FIX REPORT
+
+Route:
+Status:
+
+1. ISSUES FOUND
+
+2. FIXES MADE
+
+3. BROWSER / PLAYWRIGHT TEST RESULTS
+
+4. SEO / TECHNICAL CHECKS
+
+5. ACCESSIBILITY CHECKS
+
+6. MOBILE / DESKTOP CHECKS
+
+7. SHARED COMPONENT / REGRESSION CHECKS
+
+8. FILES CHANGED
+
+9. VALIDATION
+
+- npx tsc --noEmit:
+- npm run lint:
+- npm run build:
+- git diff --check:
+
+10. REMAINING NEEDS REVIEW
+
+11. FINAL STATUS
