@@ -1,13 +1,13 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 
 import FAQSection from "@/components/FAQSection";
 import { createPageMetadata } from "@/lib/metadata";
 import CompoundInterestCalculator from "./CompoundInterestCalculator";
 
 export const metadata = createPageMetadata({
-  title: "Compound Interest Calculator - Growth, Interest & Contributions",
+  title: "Compound Interest Calculator - Final Amount & Interest Earned",
   description:
-    "Free compound interest calculator to calculate final amount, total interest earned, and growth of your investment with annual, quarterly, monthly, or daily compounding.",
+    "Free compound interest calculator. Enter principal, annual rate, duration, and compounding frequency to see the final amount and total interest earned.",
   path: "/compound-interest-calculator",
 });
 
@@ -15,22 +15,27 @@ const compoundInterestFAQs = [
   {
     question: "What is compound interest?",
     answer:
-      "Compound interest is interest calculated on both the original principal and the interest already earned.",
+      "Compound interest is interest calculated on the original principal plus the interest already added in earlier periods.",
   },
   {
     question: "How does compounding frequency affect growth?",
     answer:
-      "More frequent compounding generally produces slightly more growth because interest is added to the balance more often.",
+      "For the same annual rate, more frequent compounding gives a slightly higher final amount because interest is added to the balance more often. The difference is usually small compared with the effect of rate and time.",
   },
   {
-    question: "What does the optional contribution field do?",
+    question: "What happens at 0% interest?",
     answer:
-      "It adds a fixed amount at the end of each compounding period. If monthly compounding is selected, the contribution is added monthly.",
+      "No interest is earned, so the final amount equals the principal and the total interest is 0.",
+  },
+  {
+    question: "Does this calculator include regular deposits, taxes, or fees?",
+    answer:
+      "No. It models a single starting principal with a fixed annual rate. Additional deposits, withdrawals, taxes, fees, and inflation are not included.",
   },
   {
     question: "Is this the same as an EMI or loan calculator?",
     answer:
-      "No. This calculator estimates investment or deposit growth. Use the Loan Calculator or EMI Calculator for loan repayments.",
+      "No. This calculator estimates growth of a deposit or investment at a fixed rate. Use the Loan Calculator or EMI Calculator for loan repayments.",
   },
 ];
 
@@ -40,8 +45,8 @@ export default function CompoundInterestCalculatorPage() {
       <h1 className="page-title">Compound Interest Calculator</h1>
 
       <p className="page-description">
-        Calculate how your investment grows with compound interest, including
-        total interest earned and optional periodic contributions.
+        Calculate the final amount and total interest earned on a principal at a
+        fixed annual rate, with your choice of compounding frequency.
       </p>
 
       <div className="mt-8">
@@ -49,22 +54,49 @@ export default function CompoundInterestCalculatorPage() {
       </div>
 
       <section className="section">
-        <h2 className="section-title">How is compound interest calculated?</h2>
+        <h2 className="section-title">What is compound interest?</h2>
 
         <p className="body-copy">
-          Compound interest grows an investment faster than simple interest
-          because interest is earned on both the principal and the interest
-          already accumulated.
+          Compound interest is interest earned on both the original principal
+          and the interest that has already been added to the balance. Each
+          compounding period starts from a larger balance than the one before,
+          so growth accelerates over time.
         </p>
+      </section>
+
+      <section className="section">
+        <h2 className="section-title">Compound interest formula</h2>
 
         <div className="formula-box">A = P × (1 + r/n)^(n×t)</div>
 
         <p className="body-copy">
-          Here, A is the final amount, P is the principal, r is the annual
-          interest rate, n is the number of times interest compounds per year,
-          and t is the duration in years. C is the contribution made at the end
-          of each compounding period. If you add a regular contribution each
-          period, it is added on top of this growth.
+          A is the final amount, P is the principal, r is the annual interest
+          rate as a decimal (10% = 0.10), n is the number of compounding periods
+          per year, and t is the duration in years. Total interest is A − P.
+        </p>
+      </section>
+
+      <section className="section">
+        <h2 className="section-title">How compounding frequency affects growth</h2>
+
+        <p className="body-copy">
+          The annual rate stays the same, but a higher n adds interest to the
+          balance more often. For 100,000 at 8% over 10 years, annual
+          compounding gives about 215,892.50, quarterly about 220,803.97,
+          monthly about 221,964.02, and daily about 222,534.58. Moving from
+          annual to daily compounding adds roughly 3% here, while changing the
+          rate or duration has a much larger effect.
+        </p>
+      </section>
+
+      <section className="section">
+        <h2 className="section-title">Compound vs simple interest</h2>
+
+        <p className="body-copy">
+          Simple interest is calculated only on the original principal:
+          A = P × (1 + r × t). For 100,000 at 8% over 10 years, simple interest
+          gives 180,000, while annual compounding gives about 215,892.50. The
+          gap widens the longer the money stays invested.
         </p>
       </section>
 
@@ -73,65 +105,55 @@ export default function CompoundInterestCalculatorPage() {
 
         <div className="example-box">
           <p>
-            Suppose you invest <strong>100,000</strong> at an annual interest
-            rate of <strong>8%</strong>, compounded <strong>monthly</strong>,
-            for <strong>10 years</strong>, with no extra contributions.
+            Suppose you invest <strong>10,000</strong> at <strong>10%</strong>{" "}
+            per year for <strong>2 years</strong>, compounded{" "}
+            <strong>annually</strong>.
           </p>
 
-          <p className="body-copy">
-            The investment compounds 12 times a year for 10 years, which is 120
-            total periods.
-          </p>
+          <p className="body-copy">Year 1: 10,000 × 1.10 = 11,000</p>
+
+          <p className="body-copy">Year 2: 11,000 × 1.10 = 12,100</p>
 
           <p className="mt-4 font-semibold">
-            Final amount: about 221,964.02, including about 121,964.02 in
-            interest.
+            Final amount: 12,100, including 2,100 in interest.
           </p>
         </div>
       </section>
 
       <section className="section">
-        <h2 className="section-title">What affects your final amount?</h2>
+        <h2 className="section-title">Common uses</h2>
 
-        <div className="mt-6 space-y-6">
-          <div>
-            <h3 className="font-semibold">Interest rate</h3>
+        <ul className="body-copy list-disc space-y-2 pl-6">
+          <li>Estimating growth of a fixed deposit or savings balance.</li>
+          <li>Comparing how different compounding frequencies change a result.</li>
+          <li>Understanding how time affects the same starting amount.</li>
+          <li>Seeing how interest compounds on a debt that is left unpaid.</li>
+        </ul>
+      </section>
 
-            <p className="body-copy">
-              A higher annual interest rate compounds into significantly more
-              growth over longer durations.
-            </p>
-          </div>
+      <section className="section">
+        <h2 className="section-title">Assumptions and limitations</h2>
 
-          <div>
-            <h3 className="font-semibold">Compounding frequency</h3>
-
-            <p className="body-copy">
-              Compounding more often, such as monthly or daily instead of
-              annually, slightly increases the final amount for the same nominal
-              rate.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="font-semibold">Duration</h3>
-
-            <p className="body-copy">
-              Compound interest benefits strongly from time. Longer durations
-              allow interest to compound on itself many more times.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="font-semibold">Regular contributions</h3>
-
-            <p className="body-copy">
-              Adding a fixed amount every compounding period, such as a monthly
-              deposit, can substantially increase the final amount compared to a
-              one-time investment alone.
-            </p>
-          </div>
-        </div>
+        <ul className="body-copy list-disc space-y-2 pl-6">
+          <li>The annual rate is fixed for the whole duration.</li>
+          <li>Interest compounds at the chosen frequency; daily uses 365 periods per year.</li>
+          <li>
+            Decimal durations are applied directly in the exponent n × t, so a
+            period that is not complete is treated proportionally.
+          </li>
+          <li>
+            Deposits, withdrawals, taxes, fees, and inflation are not included.
+          </li>
+          <li>
+            Results are estimates, not guarantees of investment returns. Actual
+            products may use different compounding conventions.
+          </li>
+          <li>
+            Principal must be above 0, the rate cannot be negative, and
+            duration must be above 0. Very large inputs or results that cannot
+            be calculated accurately are rejected instead of shown.
+          </li>
+        </ul>
       </section>
 
       <FAQSection items={compoundInterestFAQs} />

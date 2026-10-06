@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
 
@@ -7,37 +7,24 @@ import CalculatorTabs from "@/components/calculator/CalculatorTabs";
 import InlineNumberInput from "@/components/calculator/InlineNumberInput";
 import ResultExplainer from "@/components/calculator/ResultExplainer";
 
-type Frequency =
-  | "annually"
-  | "semiannually"
-  | "quarterly"
-  | "monthly"
-  | "weekly"
-  | "daily";
+type Frequency = "annually" | "semiannually" | "quarterly" | "monthly" | "daily";
 
 const frequencyOptions: {
   id: Frequency;
   label: string;
   periodsPerYear: number;
-  periodLabel: string;
 }[] = [
-  { id: "annually", label: "Annually", periodsPerYear: 1, periodLabel: "year" },
-  {
-    id: "semiannually",
-    label: "Semi-annually",
-    periodsPerYear: 2,
-    periodLabel: "half-year",
-  },
-  {
-    id: "quarterly",
-    label: "Quarterly",
-    periodsPerYear: 4,
-    periodLabel: "quarter",
-  },
-  { id: "monthly", label: "Monthly", periodsPerYear: 12, periodLabel: "month" },
-  { id: "weekly", label: "Weekly", periodsPerYear: 52, periodLabel: "week" },
-  { id: "daily", label: "Daily", periodsPerYear: 365, periodLabel: "day" },
+  { id: "annually", label: "Annually", periodsPerYear: 1 },
+  { id: "semiannually", label: "Semi-annually", periodsPerYear: 2 },
+  { id: "quarterly", label: "Quarterly", periodsPerYear: 4 },
+  { id: "monthly", label: "Monthly", periodsPerYear: 12 },
+  { id: "daily", label: "Daily (365 days)", periodsPerYear: 365 },
 ];
+
+const MAX_PRINCIPAL = 1e12;
+const MAX_RATE = 1000;
+const MAX_YEARS = 1000;
+const MAX_RESULT = 1e15;
 
 function parseNumber(value: string) {
   if (value.trim() === "") {
@@ -49,80 +36,116 @@ function parseNumber(value: string) {
   return Number.isFinite(number) ? number : null;
 }
 
-function formatNumber(value: number | null, maximumFractionDigits = 2) {
-  if (value === null || !Number.isFinite(value)) {
-    return "—";
+function formatNumber(value: number) {
+  return value.toLocaleString("en-US", { maximumFractionDigits: 2 });
+}
+
+function formatInput(value: number) {
+  return value.toLocaleString("en-US", { maximumFractionDigits: 10 });
+}
+
+type Outcome =
+  | { ok: false; message: string }
+  | {
+      ok: true;
+      principal: number;
+      rate: number;
+      years: number;
+      periodsPerYear: number;
+      finalAmount: number;
+      totalInterest: number;
+    };
+
+function calculate(
+  principalText: string,
+  rateText: string,
+  yearsText: string,
+  periodsPerYear: number,
+): Outcome {
+  const principal = parseNumber(principalText);
+  const rate = parseNumber(rateText);
+  const years = parseNumber(yearsText);
+
+  if (principal === null || rate === null || years === null) {
+    return {
+      ok: false,
+      message: "Enter a valid principal, interest rate, and duration.",
+    };
   }
 
-  return value.toLocaleString(undefined, {
-    maximumFractionDigits,
-  });
+  if (principal <= 0) {
+    return { ok: false, message: "Principal must be greater than 0." };
+  }
+
+  if (rate < 0) {
+    return { ok: false, message: "Interest rate cannot be negative." };
+  }
+
+  if (years <= 0) {
+    return { ok: false, message: "Duration must be greater than 0 years." };
+  }
+
+  if (principal > MAX_PRINCIPAL || rate > MAX_RATE || years > MAX_YEARS) {
+    return {
+      ok: false,
+      message: `Use a principal up to ${formatNumber(
+        MAX_PRINCIPAL,
+      )}, a rate up to ${MAX_RATE}%, and a duration up to ${MAX_YEARS} years.`,
+    };
+  }
+
+  const finalAmount =
+    principal * Math.pow(1 + rate / 100 / periodsPerYear, periodsPerYear * years);
+
+  if (!Number.isFinite(finalAmount) || finalAmount > MAX_RESULT) {
+    return {
+      ok: false,
+      message:
+        "The final amount is too large to calculate accurately. Try a lower rate or shorter duration.",
+    };
+  }
+
+  return {
+    ok: true,
+    principal,
+    rate,
+    years,
+    periodsPerYear,
+    finalAmount,
+    totalInterest: finalAmount - principal,
+  };
 }
 
 export default function CompoundInterestCalculator() {
-  const [frequency, setFrequency] = useState<Frequency>("monthly");
-  const [principal, setPrincipal] = useState("100000");
-  const [annualRate, setAnnualRate] = useState("8");
-  const [years, setYears] = useState("10");
-  const [contribution, setContribution] = useState("0");
+  const [frequency, setFrequency] = useState<Frequency>("annually");
+  const [principal, setPrincipal] = useState("10000");
+  const [annualRate, setAnnualRate] = useState("10");
+  const [years, setYears] = useState("2");
 
-  const preset = frequencyOptions.find((item) => item.id === frequency)!;
+  const option = frequencyOptions.find((item) => item.id === frequency)!;
 
-  const calculation = useMemo(() => {
-    const p = parseNumber(principal);
-    const rate = parseNumber(annualRate);
-    const duration = parseNumber(years);
-    const periodicContribution = parseNumber(contribution);
+  const outcome = useMemo(
+    () => calculate(principal, annualRate, years, option.periodsPerYear),
+    [principal, annualRate, years, option.periodsPerYear],
+  );
 
-    if (
-      p === null ||
-      rate === null ||
-      duration === null ||
-      periodicContribution === null ||
-      p < 0 ||
-      rate < 0 ||
-      duration <= 0 ||
-      periodicContribution < 0 ||
-      (p === 0 && periodicContribution === 0)
-    ) {
-      return null;
-    }
+  const formula = outcome.ok
+    ? `A = ${formatInput(outcome.principal)} × (1 + ${formatInput(
+        outcome.rate,
+      )}% ÷ ${outcome.periodsPerYear})^(${outcome.periodsPerYear} × ${formatInput(
+        outcome.years,
+      )}) = ${formatNumber(outcome.finalAmount)}`
+    : "A = P × (1 + r/n)^(n×t)";
 
-    const n = preset.periodsPerYear;
-    const periods = n * duration;
-    const periodRate = rate / 100 / n;
-
-    const growth = Math.pow(1 + periodRate, periods);
-    const principalGrowth = p * growth;
-
-    const contributionGrowth =
-      periodicContribution === 0
-        ? 0
-        : periodRate === 0
-          ? periodicContribution * periods
-          : periodicContribution * ((growth - 1) / periodRate);
-
-    const finalAmount = principalGrowth + contributionGrowth;
-    const totalContributions = periodicContribution * periods;
-    const totalPrincipalInvested = p + totalContributions;
-    const totalInterest = finalAmount - totalPrincipalInvested;
-
-    return {
-      finalAmount,
-      totalInterest,
-      totalPrincipalInvested,
-      totalContributions,
-    };
-  }, [principal, annualRate, years, contribution, preset]);
-
-  const explanation =
-    calculation === null
-      ? "Enter a valid principal (or contribution), interest rate, and duration."
-      : `Starting with ${formatNumber(
-          parseNumber(principal) ?? 0,
-        )} at ${annualRate}% annual interest, compounded ${preset.label.toLowerCase()}, over ${years} years, the investment grows to ${formatNumber(
-          calculation.finalAmount,
-        )}.`;
+  const explanation = outcome.ok
+    ? `${formatNumber(outcome.principal)} invested at ${formatInput(
+        outcome.rate,
+      )}% annual interest, compounded ${option.label.toLowerCase()} for ${formatInput(
+        outcome.years,
+      )} ${outcome.years === 1 ? "year" : "years"}, grows to ${formatNumber(
+        outcome.finalAmount,
+      )}. Total interest earned is ${formatNumber(outcome.totalInterest)}.`
+    : outcome.message;
 
   return (
     <div>
@@ -140,29 +163,29 @@ export default function CompoundInterestCalculator() {
         explainer={
           <ResultExplainer
             title="Final amount"
-            result={formatNumber(calculation?.finalAmount ?? null)}
-            formula="A = P × (1 + r/n)^(n×t) + C × (((1 + r/n)^(n×t) − 1) ÷ (r/n))"
+            result={outcome.ok ? formatNumber(outcome.finalAmount) : "—"}
+            formula={formula}
             explanation={explanation}
           >
-            {calculation && (
+            {outcome.ok && (
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="bg-[var(--surface)] p-4">
                   <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                     Total interest earned
                   </p>
 
-                  <p className="mt-2 text-xl font-bold text-[var(--text-primary)]">
-                    {formatNumber(calculation.totalInterest)}
+                  <p className="mt-2 break-words text-xl font-bold text-[var(--text-primary)]">
+                    {formatNumber(outcome.totalInterest)}
                   </p>
                 </div>
 
                 <div className="bg-[var(--surface)] p-4">
                   <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-                    Total principal invested
+                    Initial principal
                   </p>
 
-                  <p className="mt-2 text-xl font-bold text-[var(--text-primary)]">
-                    {formatNumber(calculation.totalPrincipalInvested)}
+                  <p className="mt-2 break-words text-xl font-bold text-[var(--text-primary)]">
+                    {formatNumber(outcome.principal)}
                   </p>
                 </div>
               </div>
@@ -171,8 +194,8 @@ export default function CompoundInterestCalculator() {
         }
       >
         <p className="mb-7 text-sm leading-6 text-[var(--text-secondary)]">
-          Enter the initial principal, annual interest rate, duration, and an
-          optional contribution for each compounding period.
+          Enter the initial principal, annual interest rate, and duration, then
+          choose how often interest compounds.
         </p>
 
         <div className="space-y-6">
@@ -184,6 +207,7 @@ export default function CompoundInterestCalculator() {
             <InlineNumberInput
               value={principal}
               onChange={setPrincipal}
+              ariaLabel="Initial principal"
               width="wide"
             />
           </div>
@@ -196,6 +220,7 @@ export default function CompoundInterestCalculator() {
             <InlineNumberInput
               value={annualRate}
               onChange={setAnnualRate}
+              ariaLabel="Annual interest rate (%)"
               suffix="%"
               width="small"
             />
@@ -210,6 +235,7 @@ export default function CompoundInterestCalculator() {
               <InlineNumberInput
                 value={years}
                 onChange={setYears}
+                ariaLabel="Duration (years)"
                 width="small"
               />
 
@@ -217,18 +243,6 @@ export default function CompoundInterestCalculator() {
                 years
               </span>
             </div>
-          </div>
-
-          <div>
-            <p className="mb-2 text-sm font-semibold text-[var(--text-primary)]">
-              Contribution per period (optional)
-            </p>
-
-            <InlineNumberInput
-              value={contribution}
-              onChange={setContribution}
-              width="wide"
-            />
           </div>
         </div>
       </CalculatorShell>
