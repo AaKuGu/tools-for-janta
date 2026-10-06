@@ -2,66 +2,63 @@
 
 Use this checklist before releasing every ToolNull tool page.
 
+**Check types:** **[Code]** verify in source or automated tests; **[Review]** inspect manually or use assistive technology; **[External]** verify with production data or external tools.
+
 ## Tool UX
 
-- [ ] The calculator or tool is visible immediately, without requiring a long scroll.
-- [ ] Inputs and results are clearly labeled and easy to understand.
-- [ ] Every form input has an associated visible label or accessible name using `label`, `aria-label`, or `aria-labelledby`.
-- [ ] Buttons, tabs, and interactive controls have clear accessible names and states.
-- [ ] The tool can be used with keyboard navigation where applicable.
-- [ ] Calculations are correct, including expected rounding, signs, formulas, and units.
-- [ ] Normal inputs and important edge cases produce logically consistent results.
-- [ ] The interface works well on mobile and desktop.
-- [ ] The flow has no unnecessary steps or friction.
-- [ ] Interactions respond quickly.
+- [ ] [Review] The calculator or tool is visible immediately, without requiring a long scroll.
+- [ ] [Review] Inputs and results are clearly labeled and easy to understand.
+- [ ] [Code] Every form input has an associated visible label or accessible name using `label`, `aria-label`, or `aria-labelledby`.
+- [ ] [Code/Review] Buttons, tabs, and interactive controls have clear accessible names and states; keyboard navigation works where applicable.
+- [ ] [Code/Test] Calculations, displayed formulas, and explanations agree on the same mathematical convention, including rounding, signs, and units.
+- [ ] [Test] Normal inputs and important edge cases produce logically consistent results.
+- [ ] [Review] The interface works well on mobile and desktop.
+- [ ] [Review] The flow has no unnecessary steps or friction.
+- [ ] [Test] Interactions respond quickly.
 
 ## On-page SEO
 
-- [ ] The page has a unique, descriptive title and meta description.
-- [ ] There is one clear H1, followed by a logical H2/H3 structure with no unnecessary heading-level skips.
-- [ ] The slug is clean, concise, and descriptive.
-- [ ] The canonical URL is present and correct.
-- [ ] The content matches the tool’s primary search intent.
-- [ ] Relevant tools are linked internally.
-- [ ] Useful FAQs are included where appropriate.
-- [ ] FAQ topics are based on genuine user intent, search-query data, or clearly relevant questions where possible.
+- [ ] [Code] The page has a unique, descriptive title and meta description.
+- [ ] [Code] There is one clear H1, followed by a logical heading hierarchy without unnecessary level skips.
+- [ ] [Code] The slug is clean, concise, and descriptive.
+- [ ] [Code] The canonical URL is present and correct.
+- [ ] [Review/External] The content matches the tool’s primary search intent.
+- [ ] [Code] Relevant internal links resolve correctly.
+- [ ] [Review/External] Useful FAQs are included where appropriate and reflect genuine user questions where data is available.
 
 ## Semantic SEO & Topical Coverage
 
-- [ ] Explain what the tool does and how to use it.
-- [ ] Explain relevant formulas or concepts and include useful examples.
-- [ ] Address major related user questions and closely related concepts naturally.
-- [ ] Cover common mistakes, limitations, and edge cases where useful.
-- [ ] Supporting content helps the user understand the topic instead of merely repeating keywords.
-- [ ] Avoid keyword stuffing and filler content.
-- [ ] Include external resources or videos only when genuinely useful.
-- [ ] The calculator/tool remains the primary focus of the page; supporting content does not bury the utility.
+- [ ] [Review] Explain what the tool does and how to use it.
+- [ ] [Review/Test] Explain relevant formulas or concepts and include useful examples; check examples against the calculations.
+- [ ] [Review/External] Address major related user questions and closely related concepts naturally.
+- [ ] [Review] Cover common mistakes, limitations, and edge cases where useful.
+- [ ] [Review] Supporting content helps users understand the topic rather than repeating keywords.
+- [ ] [Review] Avoid keyword stuffing and filler content.
+- [ ] [Review] Include external resources or videos only when genuinely useful.
+- [ ] [Review] Keep the calculator/tool as the page’s primary focus.
 
 ## Technical SEO
 
-- [ ] The page uses HTTPS and its canonical URL is consistent.
-- [ ] The page is indexable and is not blocked by robots configuration.
-- [ ] The page is included in the sitemap when appropriate.
-- [ ] Internal links work.
-- [ ] There are no obvious duplicate-content issues within the site.
-- [ ] Open Graph metadata is correct.
-- [ ] The page is mobile responsive.
-- [ ] Production performance has been checked when appropriate using Lighthouse, Core Web Vitals, or equivalent real performance data.
-- [ ] Images are optimized where applicable.
-- [ ] No unnecessary client-side JavaScript is shipped.
-- [ ] Shared components are reused where appropriate instead of duplicating implementation.
+- [ ] [Code/External] The page uses HTTPS and its canonical URL is consistent.
+- [ ] [Code] The page is indexable and is not blocked by robots configuration.
+- [ ] [Code] The page is included in the sitemap when appropriate.
+- [ ] [Code/Test] Internal links work.
+- [ ] [Code/External] Check for duplicate-content issues within the site and, where appropriate, externally.
+- [ ] [Code] Open Graph metadata is correct.
+- [ ] [Review/Test] The page is mobile responsive.
+- [ ] [External] Check production performance when appropriate using Lighthouse, Core Web Vitals, or equivalent real performance data.
+- [ ] [Code/Review] Images are optimized where applicable.
+- [ ] [Code/Review] No unnecessary client-side JavaScript is shipped.
+- [ ] [Code/Review] Reuse shared components where appropriate instead of duplicating implementation.
 
 ## Quality & Release Checks
 
-- [ ] Test normal calculations and representative real-world examples.
-- [ ] Test important edge cases such as zero values, negative values, empty inputs, large values, invalid ranges, and division-by-zero scenarios where applicable.
-- [ ] Verify that calculated results, explanatory text, and displayed formulas all use the same mathematical convention.
-- [ ] Test the page on mobile and desktop.
-- [ ] Check accessibility of inputs and interactive controls.
-- [ ] Run `npx tsc --noEmit`.
-- [ ] Run the available lint command.
-- [ ] Run the production build.
-- [ ] Check the sitemap and internal links.
-- [ ] Verify metadata, including the canonical URL and Open Graph tags.
-- [ ] Manually verify the deployed page.
-- [ ] Record anything that still requires external tools or human review instead of assuming it passes.
+- [ ] [Test] Test normal calculations and representative real-world examples.
+- [ ] [Test] Test relevant edge cases, such as zero/negative values, empty inputs, large values, invalid ranges, and division by zero.
+- [ ] [Test] Compare calculated results with displayed formulas and explanations for mathematical consistency.
+- [ ] [Review/Test] Test the page on mobile and desktop.
+- [ ] [Code/Review] Check accessible names and keyboard operation; use assistive technology where appropriate.
+- [ ] [Code] Run `npx tsc --noEmit`, the available lint command, and the production build.
+- [ ] [Code] Check the sitemap, internal links, and metadata, including canonical and Open Graph tags.
+- [ ] [Review] Manually verify the deployed page.
+- [ ] [External/Review] Record checks that require external tools, production data, or human judgment; do not assume they pass.
