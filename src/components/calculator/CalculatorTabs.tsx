@@ -32,6 +32,7 @@ export default function CalculatorTabs<T extends string>({
             <button
               key={item.id}
               type="button"
+              aria-pressed={isActive}
               onClick={() => onChange(item.id)}
               className={`
               group relative min-h-[52px] min-w-[190px] shrink-0 sm:min-h-16 sm:min-w-0

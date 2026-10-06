@@ -65,6 +65,11 @@ export default function DiscountCalculatorPage() {
         <div className="formula-box">
           Final price = Original price − Discount amount
         </div>
+        <p className="body-copy">
+          Enter non-negative prices and discount amounts. A discount cannot
+          reduce the final price below zero, so savings are capped at the
+          original price.
+        </p>
       </section>
 
       <section className="section">

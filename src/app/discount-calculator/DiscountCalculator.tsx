@@ -92,7 +92,7 @@ export default function DiscountCalculator() {
       const discountAmount = price - finalPrice;
 
       const effectiveDiscount =
-        price === 0 ? 0 : (discountAmount / price) * 100;
+        price === 0 ? null : (discountAmount / price) * 100;
 
       return {
         originalPrice: price,
@@ -116,7 +116,8 @@ export default function DiscountCalculator() {
 
     const finalPrice = price - discountAmount;
 
-    const effectiveDiscount = price === 0 ? 0 : (discountAmount / price) * 100;
+    const effectiveDiscount =
+      price === 0 ? null : (discountAmount / price) * 100;
 
     return {
       originalPrice: price,
@@ -130,25 +131,47 @@ export default function DiscountCalculator() {
     calculation === null
       ? undefined
       : mode === "percent"
-        ? `${originalPrice} × ${discountPercent} ÷ 100 = ${formatNumber(
+        ? `min(${originalPrice} × ${discountPercent} ÷ 100, ${originalPrice}) = ${formatNumber(
             calculation.discountAmount,
           )} discount`
         : `${originalPrice} − ${formatNumber(
             calculation.discountAmount,
           )} = ${formatNumber(calculation.finalPrice)}`;
 
+  const parsedPrice = parseNumber(originalPrice);
+  const parsedPercent = parseNumber(discountPercent);
+  const parsedFixedDiscount = parseNumber(fixedDiscount);
+
   const explanation =
     calculation === null
       ? "Enter valid values to calculate the discount."
       : mode === "percent"
-        ? `A ${discountPercent}% discount on ${originalPrice} saves you ${formatNumber(
-            calculation.discountAmount,
-          )}. The final price is ${formatNumber(calculation.finalPrice)}.`
-        : `A fixed discount of ${formatNumber(
-            calculation.discountAmount,
-          )} reduces the original price of ${originalPrice} to ${formatNumber(
-            calculation.finalPrice,
-          )}.`;
+        ? parsedPrice === 0
+          ? `A ${discountPercent}% discount on an original price of 0 saves you 0. The effective discount is not applicable because the original price is 0.`
+          : parsedPercent !== null &&
+              parsedPrice !== null &&
+              (parsedPrice * parsedPercent) / 100 > parsedPrice
+            ? `A ${discountPercent}% discount on ${originalPrice} would exceed the original price, so savings are capped at ${formatNumber(
+                calculation.discountAmount,
+              )}. The final price is ${formatNumber(calculation.finalPrice)}.`
+            : `A ${discountPercent}% discount on ${originalPrice} saves you ${formatNumber(
+                calculation.discountAmount,
+              )}. The final price is ${formatNumber(calculation.finalPrice)}.`
+        : parsedPrice === 0
+          ? `A fixed discount on an original price of 0 saves you 0. The effective discount is not applicable because the original price is 0.`
+          : parsedFixedDiscount !== null &&
+              parsedPrice !== null &&
+              parsedFixedDiscount > parsedPrice
+            ? `The fixed discount is capped at the original price of ${formatNumber(
+                calculation.originalPrice,
+              )}. You save ${formatNumber(
+                calculation.discountAmount,
+              )} and the final price is ${formatNumber(calculation.finalPrice)}.`
+            : `A fixed discount of ${formatNumber(
+                calculation.discountAmount,
+              )} reduces the original price of ${originalPrice} to ${formatNumber(
+                calculation.finalPrice,
+              )}.`;
 
   return (
     <div>
@@ -207,7 +230,9 @@ export default function DiscountCalculator() {
                       text-[var(--text-primary)]
                     "
                   >
-                    {formatNumber(calculation.effectiveDiscount)}%
+                    {calculation.effectiveDiscount === null
+                      ? "N/A"
+                      : `${formatNumber(calculation.effectiveDiscount)}%`}
                   </p>
                 </div>
               </div>
@@ -237,6 +262,7 @@ export default function DiscountCalculator() {
               <InlineNumberInput
                 value={originalPrice}
                 onChange={setOriginalPrice}
+                ariaLabel="Original price"
                 width="wide"
               />
 
@@ -245,6 +271,7 @@ export default function DiscountCalculator() {
               <InlineNumberInput
                 value={discountPercent}
                 onChange={setDiscountPercent}
+                ariaLabel="Discount percentage"
                 suffix="%"
                 width="small"
               />
@@ -276,6 +303,7 @@ export default function DiscountCalculator() {
               <InlineNumberInput
                 value={originalPrice}
                 onChange={setOriginalPrice}
+                ariaLabel="Original price"
                 width="wide"
               />
 
@@ -284,6 +312,7 @@ export default function DiscountCalculator() {
               <InlineNumberInput
                 value={fixedDiscount}
                 onChange={setFixedDiscount}
+                ariaLabel="Fixed discount amount"
                 width="wide"
               />
 
