@@ -3,8 +3,15 @@
 import { useMemo, useState } from "react";
 
 import CalculatorShell from "@/components/calculator/CalculatorShell";
+import CurrencySelect from "@/components/calculator/CurrencySelect";
 import InlineNumberInput from "@/components/calculator/InlineNumberInput";
 import ResultExplainer from "@/components/calculator/ResultExplainer";
+import {
+  DEFAULT_CURRENCY,
+  formatCurrency,
+  getCurrency,
+  type CurrencyCode,
+} from "@/lib/currency";
 
 function parseNumber(value: string) {
   if (value.trim() === "") {
@@ -27,6 +34,8 @@ function formatNumber(value: number | null, maximumFractionDigits = 2) {
 }
 
 export default function EMICalculator() {
+  const [currency, setCurrency] = useState<CurrencyCode>(DEFAULT_CURRENCY);
+  const money = (value: number | null) => formatCurrency(value, currency);
   const [loanAmount, setLoanAmount] = useState("500000");
   const [annualInterestRate, setAnnualInterestRate] = useState("10");
   const [loanTenureYears, setLoanTenureYears] = useState("5");
@@ -92,17 +101,17 @@ export default function EMICalculator() {
     calculation === null
       ? undefined
       : calculation.monthlyRate === 0
-        ? `${loanAmount} ÷ ${formatNumber(
+        ? `${money(calculation.principal)} ÷ ${formatNumber(
             calculation.months,
-          )} = ${formatNumber(calculation.emi)}`
+          )} = ${money(calculation.emi)}`
         : `EMI = P × r × (1 + r)ⁿ ÷ ((1 + r)ⁿ − 1)`;
 
   const explanation =
     calculation === null
       ? "Enter a valid loan amount, interest rate, and loan tenure."
-      : `For a loan of ${formatNumber(
+      : `For a loan of ${money(
           calculation.principal,
-        )} at ${annualInterestRate}% annual interest for ${loanTenureYears} years, the estimated monthly EMI is ${formatNumber(
+        )} at ${annualInterestRate}% annual interest for ${loanTenureYears} years, the estimated monthly EMI is ${money(
           calculation.emi,
         )}.`;
 
@@ -112,7 +121,7 @@ export default function EMICalculator() {
         explainer={
           <ResultExplainer
             title="Estimated monthly EMI"
-            result={formatNumber(calculation?.emi ?? null)}
+            result={money(calculation?.emi ?? null)}
             formula={formula}
             explanation={explanation}
           >
@@ -124,7 +133,7 @@ export default function EMICalculator() {
                   </p>
 
                   <p className="mt-2 text-xl font-bold text-[var(--text-primary)]">
-                    {formatNumber(calculation.totalInterest)}
+                    {money(calculation.totalInterest)}
                   </p>
                 </div>
 
@@ -134,7 +143,7 @@ export default function EMICalculator() {
                   </p>
 
                   <p className="mt-2 text-xl font-bold text-[var(--text-primary)]">
-                    {formatNumber(calculation.totalPayment)}
+                    {money(calculation.totalPayment)}
                   </p>
                 </div>
               </div>
@@ -142,6 +151,8 @@ export default function EMICalculator() {
           </ResultExplainer>
         }
       >
+        <CurrencySelect value={currency} onChange={setCurrency} />
+
         <p className="mb-7 text-sm leading-6 text-[var(--text-secondary)]">
           Enter the loan amount, annual interest rate, and loan tenure.
         </p>
@@ -156,6 +167,7 @@ export default function EMICalculator() {
               value={loanAmount}
               onChange={setLoanAmount}
               ariaLabel="Loan amount"
+              prefix={getCurrency(currency).symbol}
               width="wide"
             />
           </div>

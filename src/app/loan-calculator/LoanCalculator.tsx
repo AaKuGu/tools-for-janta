@@ -4,8 +4,15 @@ import { useMemo, useState } from "react";
 
 import CalculatorShell from "@/components/calculator/CalculatorShell";
 import CalculatorTabs from "@/components/calculator/CalculatorTabs";
+import CurrencySelect from "@/components/calculator/CurrencySelect";
 import InlineNumberInput from "@/components/calculator/InlineNumberInput";
 import ResultExplainer from "@/components/calculator/ResultExplainer";
+import {
+  DEFAULT_CURRENCY,
+  formatCurrency,
+  getCurrency,
+  type CurrencyCode,
+} from "@/lib/currency";
 
 type LoanType = "home" | "car" | "personal" | "education";
 
@@ -64,18 +71,11 @@ function parseNumber(value: string) {
   return Number.isFinite(number) ? number : null;
 }
 
-function formatNumber(value: number | null, maximumFractionDigits = 2) {
-  if (value === null || !Number.isFinite(value)) {
-    return "—";
-  }
-
-  return value.toLocaleString("en-US", {
-    maximumFractionDigits,
-  });
-}
-
 export default function LoanCalculator() {
   const [loanType, setLoanType] = useState<LoanType>("home");
+  const [currency, setCurrency] = useState<CurrencyCode>(DEFAULT_CURRENCY);
+  const money = (value: number | null) => formatCurrency(value, currency);
+  const symbol = getCurrency(currency).symbol;
 
   const [amount, setAmount] = useState(loanPresets.home.defaultAmount);
   const [downPayment, setDownPayment] = useState(
@@ -157,11 +157,11 @@ export default function LoanCalculator() {
       ? preset.hasDownPayment
         ? "Enter a valid total cost, down payment, interest rate, and loan tenure."
         : "Enter a valid loan amount, interest rate, and loan tenure."
-      : `For ${loanType === "education" ? "an" : "a"} ${preset.label.toLowerCase()} of ${formatNumber(
+      : `For ${loanType === "education" ? "an" : "a"} ${preset.label.toLowerCase()}       of ${money(
           calculation.principal,
         )} at ${annualInterestRate}% annual interest for ${loanTenureYears} ${
           parseNumber(loanTenureYears) === 1 ? "year" : "years"
-        }, the estimated monthly EMI is ${formatNumber(
+              }, the estimated monthly EMI is ${money(
           calculation.emi,
         )}.`;
 
@@ -180,7 +180,7 @@ export default function LoanCalculator() {
         explainer={
           <ResultExplainer
             title="Estimated monthly EMI"
-            result={formatNumber(calculation?.emi ?? null)}
+            result={money(calculation?.emi ?? null)}
             formula={
               parseNumber(annualInterestRate) === 0
                 ? "EMI = P ÷ n (when r = 0)"
@@ -196,7 +196,7 @@ export default function LoanCalculator() {
                   </p>
 
                   <p className="mt-2 text-xl font-bold text-[var(--text-primary)]">
-                    {formatNumber(calculation.principal)}
+                    {money(calculation.principal)}
                   </p>
                 </div>
 
@@ -206,7 +206,7 @@ export default function LoanCalculator() {
                   </p>
 
                   <p className="mt-2 text-xl font-bold text-[var(--text-primary)]">
-                    {formatNumber(calculation.totalInterest)}
+                    {money(calculation.totalInterest)}
                   </p>
                 </div>
 
@@ -216,7 +216,7 @@ export default function LoanCalculator() {
                   </p>
 
                   <p className="mt-2 text-xl font-bold text-[var(--text-primary)]">
-                    {formatNumber(calculation.totalPayment)}
+                    {money(calculation.totalPayment)}
                   </p>
                 </div>
               </div>
@@ -224,6 +224,8 @@ export default function LoanCalculator() {
           </ResultExplainer>
         }
       >
+        <CurrencySelect value={currency} onChange={setCurrency} />
+
         <p className="mb-7 text-sm leading-6 text-[var(--text-secondary)]">
           {preset.hasDownPayment
             ? "Enter the total cost, down payment, interest rate, and tenure."
@@ -240,6 +242,7 @@ export default function LoanCalculator() {
               value={amount}
               onChange={setAmount}
               ariaLabel={preset.hasDownPayment ? "Total cost" : "Loan amount"}
+              prefix={symbol}
               width="wide"
             />
           </div>
@@ -254,6 +257,7 @@ export default function LoanCalculator() {
                 value={downPayment}
                 onChange={setDownPayment}
                 ariaLabel="Down payment"
+                prefix={symbol}
                 width="wide"
               />
             </div>

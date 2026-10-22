@@ -4,8 +4,15 @@ import { useMemo, useState } from "react";
 
 import CalculatorShell from "@/components/calculator/CalculatorShell";
 import CalculatorTabs from "@/components/calculator/CalculatorTabs";
+import CurrencySelect from "@/components/calculator/CurrencySelect";
 import InlineNumberInput from "@/components/calculator/InlineNumberInput";
 import ResultExplainer from "@/components/calculator/ResultExplainer";
+import {
+  DEFAULT_CURRENCY,
+  formatCurrency,
+  getCurrency,
+  type CurrencyCode,
+} from "@/lib/currency";
 
 type Frequency = "annually" | "semiannually" | "quarterly" | "monthly" | "daily";
 
@@ -36,10 +43,6 @@ function parseNumber(value: string) {
   return Number.isFinite(number) ? number : null;
 }
 
-function formatNumber(value: number) {
-  return value.toLocaleString("en-US", { maximumFractionDigits: 2 });
-}
-
 function formatInput(value: number) {
   return value.toLocaleString("en-US", { maximumFractionDigits: 10 });
 }
@@ -61,6 +64,7 @@ function calculate(
   rateText: string,
   yearsText: string,
   periodsPerYear: number,
+  currency: CurrencyCode,
 ): Outcome {
   const principal = parseNumber(principalText);
   const rate = parseNumber(rateText);
@@ -88,8 +92,9 @@ function calculate(
   if (principal > MAX_PRINCIPAL || rate > MAX_RATE || years > MAX_YEARS) {
     return {
       ok: false,
-      message: `Use a principal up to ${formatNumber(
+      message: `Use a principal up to ${formatCurrency(
         MAX_PRINCIPAL,
+        currency,
       )}, a rate up to ${MAX_RATE}%, and a duration up to ${MAX_YEARS} years.`,
     };
   }
@@ -118,6 +123,9 @@ function calculate(
 
 export default function CompoundInterestCalculator() {
   const [frequency, setFrequency] = useState<Frequency>("annually");
+  const [currency, setCurrency] = useState<CurrencyCode>(DEFAULT_CURRENCY);
+  const money = (value: number, maximumFractionDigits = 2) =>
+    formatCurrency(value, currency, maximumFractionDigits);
   const [principal, setPrincipal] = useState("10000");
   const [annualRate, setAnnualRate] = useState("10");
   const [years, setYears] = useState("2");
@@ -125,26 +133,26 @@ export default function CompoundInterestCalculator() {
   const option = frequencyOptions.find((item) => item.id === frequency)!;
 
   const outcome = useMemo(
-    () => calculate(principal, annualRate, years, option.periodsPerYear),
-    [principal, annualRate, years, option.periodsPerYear],
+    () => calculate(principal, annualRate, years, option.periodsPerYear, currency),
+    [principal, annualRate, years, option.periodsPerYear, currency],
   );
 
   const formula = outcome.ok
-    ? `A = ${formatInput(outcome.principal)} × (1 + ${formatInput(
+    ? `A = ${money(outcome.principal, 10)} × (1 + ${formatInput(
         outcome.rate,
       )}% ÷ ${outcome.periodsPerYear})^(${outcome.periodsPerYear} × ${formatInput(
         outcome.years,
-      )}) = ${formatNumber(outcome.finalAmount)}`
+      )}) = ${money(outcome.finalAmount)}`
     : "A = P × (1 + r/n)^(n×t)";
 
   const explanation = outcome.ok
-    ? `${formatNumber(outcome.principal)} invested at ${formatInput(
+    ? `${money(outcome.principal)} invested at ${formatInput(
         outcome.rate,
       )}% annual interest, compounded ${option.label.toLowerCase()} for ${formatInput(
         outcome.years,
-      )} ${outcome.years === 1 ? "year" : "years"}, grows to ${formatNumber(
+      )} ${outcome.years === 1 ? "year" : "years"}, grows to ${money(
         outcome.finalAmount,
-      )}. Total interest earned is ${formatNumber(outcome.totalInterest)}.`
+      )}. Total interest earned is ${money(outcome.totalInterest)}.`
     : outcome.message;
 
   return (
@@ -163,7 +171,7 @@ export default function CompoundInterestCalculator() {
         explainer={
           <ResultExplainer
             title="Final amount"
-            result={outcome.ok ? formatNumber(outcome.finalAmount) : "—"}
+            result={outcome.ok ? money(outcome.finalAmount) : "—"}
             formula={formula}
             explanation={explanation}
           >
@@ -175,7 +183,7 @@ export default function CompoundInterestCalculator() {
                   </p>
 
                   <p className="mt-2 break-words text-xl font-bold text-[var(--text-primary)]">
-                    {formatNumber(outcome.totalInterest)}
+                    {money(outcome.totalInterest)}
                   </p>
                 </div>
 
@@ -185,7 +193,7 @@ export default function CompoundInterestCalculator() {
                   </p>
 
                   <p className="mt-2 break-words text-xl font-bold text-[var(--text-primary)]">
-                    {formatNumber(outcome.principal)}
+                    {money(outcome.principal)}
                   </p>
                 </div>
               </div>
@@ -193,6 +201,8 @@ export default function CompoundInterestCalculator() {
           </ResultExplainer>
         }
       >
+        <CurrencySelect value={currency} onChange={setCurrency} />
+
         <p className="mb-7 text-sm leading-6 text-[var(--text-secondary)]">
           Enter the initial principal, annual interest rate, and duration, then
           choose how often interest compounds.
@@ -208,6 +218,7 @@ export default function CompoundInterestCalculator() {
               value={principal}
               onChange={setPrincipal}
               ariaLabel="Initial principal"
+              prefix={getCurrency(currency).symbol}
               width="wide"
             />
           </div>

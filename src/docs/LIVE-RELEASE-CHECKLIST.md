@@ -117,6 +117,13 @@ After completing the live production verification:
 - Do not include commentary outside the final report unless explicitly requested.
 - Do not modify production code during verification unless explicitly asked.
 
+## Release Scope Rule
+
+- Deep-test every route changed by the release.
+- If no shared component or global configuration changed, do not run full-site regression testing.
+- If shared components, global CSS, metadata helpers, layout, sitemap logic, or other site-wide code changed, identify affected routes and run representative regression tests.
+- Prefer targeted verification over repeatedly testing unrelated stable routes.
+
 Use this structure:
 
 TOOLNULL LIVE RELEASE REPORT

@@ -4,9 +4,16 @@ import { useMemo, useState } from "react";
 
 import CalculatorShell from "@/components/calculator/CalculatorShell";
 import CalculatorTabs from "@/components/calculator/CalculatorTabs";
+import CurrencySelect from "@/components/calculator/CurrencySelect";
 import InlineNumberInput from "@/components/calculator/InlineNumberInput";
 import MiniBox from "@/components/calculator/MiniBox";
 import ResultExplainer from "@/components/calculator/ResultExplainer";
+import {
+  DEFAULT_CURRENCY,
+  formatCurrency,
+  getCurrency,
+  type CurrencyCode,
+} from "@/lib/currency";
 
 type DiscountMode = "percent" | "fixed";
 
@@ -59,6 +66,10 @@ const discountTabs = [
 
 export default function DiscountCalculator() {
   const [mode, setMode] = useState<DiscountMode>("percent");
+  const [currency, setCurrency] = useState<CurrencyCode>(DEFAULT_CURRENCY);
+  const money = (value: number | null, maximumFractionDigits = 2) =>
+    formatCurrency(value, currency, maximumFractionDigits);
+  const symbol = getCurrency(currency).symbol;
 
   const [originalPrice, setOriginalPrice] = useState("1000");
 
@@ -131,12 +142,15 @@ export default function DiscountCalculator() {
     calculation === null
       ? undefined
       : mode === "percent"
-        ? `min(${originalPrice} × ${discountPercent} ÷ 100, ${originalPrice}) = ${formatNumber(
+        ? `min(${money(calculation.originalPrice, 10)} × ${discountPercent} ÷ 100, ${money(
+            calculation.originalPrice,
+            10,
+          )}) = ${money(
             calculation.discountAmount,
           )} discount`
-        : `${originalPrice} − ${formatNumber(
+        : `${money(calculation.originalPrice, 10)} − ${money(
             calculation.discountAmount,
-          )} = ${formatNumber(calculation.finalPrice)}`;
+          )} = ${money(calculation.finalPrice)}`;
 
   const parsedPrice = parseNumber(originalPrice);
   const parsedPercent = parseNumber(discountPercent);
@@ -147,29 +161,29 @@ export default function DiscountCalculator() {
       ? "Enter valid values to calculate the discount."
       : mode === "percent"
         ? parsedPrice === 0
-          ? `A ${discountPercent}% discount on an original price of 0 saves you 0. The effective discount is not applicable because the original price is 0.`
+          ? `A ${discountPercent}% discount on an original price of ${money(0)} saves you ${money(0)}. The effective discount is not applicable because the original price is 0.`
           : parsedPercent !== null &&
               parsedPrice !== null &&
               (parsedPrice * parsedPercent) / 100 > parsedPrice
-            ? `A ${discountPercent}% discount on ${originalPrice} would exceed the original price, so savings are capped at ${formatNumber(
+            ? `A ${discountPercent}% discount on ${money(calculation.originalPrice, 10)} would exceed the original price, so savings are capped at ${money(
                 calculation.discountAmount,
-              )}. The final price is ${formatNumber(calculation.finalPrice)}.`
-            : `A ${discountPercent}% discount on ${originalPrice} saves you ${formatNumber(
+              )}. The final price is ${money(calculation.finalPrice)}.`
+            : `A ${discountPercent}% discount on ${money(calculation.originalPrice, 10)} saves you ${money(
                 calculation.discountAmount,
-              )}. The final price is ${formatNumber(calculation.finalPrice)}.`
+              )}. The final price is ${money(calculation.finalPrice)}.`
         : parsedPrice === 0
-          ? `A fixed discount on an original price of 0 saves you 0. The effective discount is not applicable because the original price is 0.`
+          ? `A fixed discount on an original price of ${money(0)} saves you ${money(0)}. The effective discount is not applicable because the original price is 0.`
           : parsedFixedDiscount !== null &&
               parsedPrice !== null &&
               parsedFixedDiscount > parsedPrice
-            ? `The fixed discount is capped at the original price of ${formatNumber(
+            ? `The fixed discount is capped at the original price of ${money(
                 calculation.originalPrice,
-              )}. You save ${formatNumber(
+              )}. You save ${money(
                 calculation.discountAmount,
-              )} and the final price is ${formatNumber(calculation.finalPrice)}.`
-            : `A fixed discount of ${formatNumber(
+              )} and the final price is ${money(calculation.finalPrice)}.`
+            : `A fixed discount of ${money(
                 calculation.discountAmount,
-              )} reduces the original price of ${originalPrice} to ${formatNumber(
+              )} reduces the original price of ${money(calculation.originalPrice, 10)} to ${money(
                 calculation.finalPrice,
               )}.`;
 
@@ -182,7 +196,7 @@ export default function DiscountCalculator() {
         explainer={
           <ResultExplainer
             title="Final price after discount"
-            result={formatNumber(calculation?.finalPrice ?? null)}
+            result={money(calculation?.finalPrice ?? null)}
             formula={formula}
             explanation={explanation}
           >
@@ -207,7 +221,7 @@ export default function DiscountCalculator() {
                       text-[var(--text-primary)]
                     "
                   >
-                    {formatNumber(calculation.discountAmount)}
+                    {money(calculation.discountAmount)}
                   </p>
                 </div>
 
@@ -240,6 +254,8 @@ export default function DiscountCalculator() {
           </ResultExplainer>
         }
       >
+        <CurrencySelect value={currency} onChange={setCurrency} />
+
         {/* PERCENT DISCOUNT MODE */}
         {mode === "percent" && (
           <>
@@ -263,6 +279,7 @@ export default function DiscountCalculator() {
                 value={originalPrice}
                 onChange={setOriginalPrice}
                 ariaLabel="Original price"
+                prefix={symbol}
                 width="wide"
               />
 
@@ -304,6 +321,7 @@ export default function DiscountCalculator() {
                 value={originalPrice}
                 onChange={setOriginalPrice}
                 ariaLabel="Original price"
+                prefix={symbol}
                 width="wide"
               />
 
@@ -313,6 +331,7 @@ export default function DiscountCalculator() {
                 value={fixedDiscount}
                 onChange={setFixedDiscount}
                 ariaLabel="Fixed discount amount"
+                prefix={symbol}
                 width="wide"
               />
 

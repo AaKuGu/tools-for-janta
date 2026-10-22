@@ -20,7 +20,11 @@ export default function InlineNumberInput({
   const widthClass = {
     small: "w-[92px] sm:w-28",
     normal: "w-[108px] sm:w-36",
-    wide: "w-[124px] sm:w-40",
+    wide: prefix
+      ? prefix.length > 1
+        ? "w-[172px] sm:w-52"
+        : "w-[144px] sm:w-44"
+      : "w-[124px] sm:w-40",
   }[width];
 
   return (
@@ -43,6 +47,9 @@ export default function InlineNumberInput({
         type="number"
         inputMode="decimal"
         aria-label={ariaLabel}
+        style={
+          prefix ? { paddingLeft: `${1.3 + prefix.length * 0.7}rem` } : undefined
+        }
         value={value}
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
@@ -51,7 +58,6 @@ export default function InlineNumberInput({
           border border-[var(--border)]
           bg-white
           px-3
-          ${prefix ? "pl-8" : ""}
           ${suffix ? "pr-9 text-right" : ""}
           text-lg font-semibold
           text-[var(--text-primary)]
