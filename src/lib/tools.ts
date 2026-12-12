@@ -13,42 +13,42 @@ export const tools: Tool[] = [
     description:
       "Calculate percentages, percentage change, and percentage difference.",
     category: "Calculators",
-    isLive: true,
+    isLive: false,
   },
   {
     name: "Discount Calculator",
     slug: "/discount-calculator",
     description: "Calculate sale price, discount amount, and savings.",
     category: "Calculators",
-    isLive: true,
+    isLive: false,
   },
   {
     name: "Age Calculator",
     slug: "/age-calculator",
     description: "Calculate exact age in years, months, and days.",
     category: "Date & Time",
-    isLive: true,
+    isLive: false,
   },
   {
     name: "GST Calculator",
     slug: "/gst-calculator",
     description: "Add or remove GST from any amount.",
     category: "Finance",
-    isLive: true,
+    isLive: false,
   },
   {
     name: "EMI Calculator",
     slug: "/emi-calculator",
     description: "Calculate monthly loan EMI and total interest.",
     category: "Finance",
-    isLive: true,
+    isLive: false,
   },
   {
     name: "Loan Calculator",
     slug: "/loan-calculator",
     description: "Calculate EMI for home, car, personal, and education loans.",
     category: "Finance",
-    isLive: true,
+    isLive: false,
   },
   {
     name: "Compound Interest Calculator",
@@ -56,6 +56,6 @@ export const tools: Tool[] = [
     description:
       "Calculate investment growth, total interest, and final amount with compounding.",
     category: "Finance",
-    isLive: true,
+    isLive: false,
   },
 ];
