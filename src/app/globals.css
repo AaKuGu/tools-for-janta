@@ -6,9 +6,9 @@
 
 :root {
   /* Backgrounds */
-  --background: #fffdf5;
+  --background: #fafafa;
   --surface: #ffffff;
-  --surface-soft: #fff8d6;
+  --surface-soft: #f3efff;
   --surface-muted: #f4f4ef;
 
   /* Text */
@@ -17,16 +17,16 @@
   --text-muted: #7a7a70;
 
   /* Borders */
-  --border: #e6e2c9;
+  --border: #e4e4eb;
   --border-hover: #b9b06e;
 
   /* Brand */
-  --brand: #f68a25;
-  --brand-hover: #d9ae00;
-  --brand-text: #111111;
+  --brand: #6d28d9;
+  --brand-hover: #5b21b6;
+  --brand-text: #ffffff;
 
   /* Supporting Accent */
-  --accent-green: #2f7d32;
+  --accent-green: #6d28d9;
   --accent-green-soft: #e9f5e7;
 
   /* States */

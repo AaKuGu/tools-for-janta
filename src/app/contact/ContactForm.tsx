@@ -3,7 +3,7 @@
 import { siteConfig } from "@/lib/site";
 import { FormEvent, useState } from "react";
 
-const WHATSAPP_NUMBER = siteConfig.contactNumber;
+const CONTACT_EMAIL = siteConfig.contactEmail;
 
 export default function ContactForm() {
   const [name, setName] = useState("");
@@ -19,20 +19,17 @@ export default function ContactForm() {
       return;
     }
 
-    const whatsappMessage = [
-      "Hello ToolNull,",
-      "",
-      `Name: ${name.trim() || "Not provided"}`,
-      `Topic: ${topic}`,
-      "",
-      cleanMessage,
-    ].join("\n");
+    const subject = encodeURIComponent(`${topic} - ToolNull`);
+    const body = encodeURIComponent(
+      [
+        `Name: ${name.trim() || "Not provided"}`,
+        `Topic: ${topic}`,
+        "",
+        cleanMessage,
+      ].join("\n"),
+    );
 
-    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-      whatsappMessage,
-    )}`;
-
-    window.open(url, "_blank", "noopener,noreferrer");
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
   }
 
   return (
@@ -43,12 +40,12 @@ export default function ContactForm() {
         </p>
 
         <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-          Contact us on WhatsApp
+          Contact us by email
         </h2>
 
         <p className="mt-3 leading-7 text-[var(--text-secondary)]">
-          Fill in the details below and we&apos;ll prepare the message for you.
-          Nothing is submitted to our servers.
+          Fill in the details below and your email app will open with the
+          message prepared for you.
         </p>
       </div>
 
@@ -154,7 +151,7 @@ export default function ContactForm() {
           />
 
           <span className="relative z-10 flex items-center gap-3">
-            Send on WhatsApp
+            Open email draft
             <span className="transition-transform duration-300 group-hover:translate-x-1.5">
               →
             </span>
@@ -163,8 +160,8 @@ export default function ContactForm() {
       </form>
 
       <p className="mt-5 text-xs leading-5 text-[var(--text-muted)]">
-        Clicking the button opens WhatsApp with your message pre-filled. The
-        message is only sent after you confirm it inside WhatsApp.
+        Clicking the button opens your email app with the message pre-filled.
+        The message is only sent after you confirm it in your email app.
       </p>
     </div>
   );

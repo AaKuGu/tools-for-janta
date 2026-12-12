@@ -9,6 +9,7 @@ export const metadata = createPageMetadata({
   description:
     "Free discount calculator to calculate final price, savings, and effective discount using percentage or fixed-amount discounts.",
   path: "/discount-calculator",
+  noindex: true,
 });
 
 const discountFAQs = [

@@ -9,6 +9,7 @@ export const metadata = createPageMetadata({
   description:
     "Free compound interest calculator. Enter principal, annual rate, duration, and compounding frequency to see the final amount and total interest earned.",
   path: "/compound-interest-calculator",
+  noindex: true,
 });
 
 const compoundInterestFAQs = [
