@@ -9,6 +9,7 @@ export const metadata = createPageMetadata({
   description:
     "Free age calculator to calculate exact age in years, months, and days, plus total completed months and calendar days.",
   path: "/age-calculator",
+  noindex: true,
 });
 
 const ageFAQs = [

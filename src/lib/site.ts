@@ -7,6 +7,5 @@ export const siteConfig = {
   tagline: "Create better. Grow faster.",
   description:
     "Browser-based creative tools and resources for YouTube creators.",
-  // WhatsApp contact number in international format, no + or spaces (e.g. 919999999999)
-  contactNumber: "917388958220",
+  contactEmail: "prathamtogupta11@gmail.com",
 };

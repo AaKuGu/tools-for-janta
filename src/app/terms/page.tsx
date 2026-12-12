@@ -28,8 +28,8 @@ export default function TermsPage() {
             </h1>
 
             <p className="mt-5 text-lg leading-8 text-[var(--text-secondary)]">
-              These terms describe the conditions for using {siteConfig.name}
-              and its creative tools, and website content.
+              These terms describe the conditions for using {siteConfig.name} and
+              its creative tools and website content.
             </p>
           </div>
         </div>
@@ -77,9 +77,9 @@ export default function TermsPage() {
             </p>
 
             <p className="mt-4 leading-8 text-[var(--text-secondary)]">
-              You are responsible for verifying important results before
-              relying on them for financial, legal, tax, medical, business, or
-              other significant decisions.
+              You are responsible for reviewing results and verifying important
+              details before relying on them for publishing or business
+              decisions.
             </p>
           </section>
 
@@ -90,8 +90,8 @@ export default function TermsPage() {
 
             <p className="mt-4 leading-8 text-[var(--text-secondary)]">
               Information and results provided by {siteConfig.name} do not
-              constitute financial, legal, tax, medical, investment, or other
-              professional advice.
+              constitute legal, financial, medical, or other professional
+              advice.
             </p>
 
             <p className="mt-4 leading-8 text-[var(--text-secondary)]">

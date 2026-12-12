@@ -9,6 +9,7 @@ export const metadata = createPageMetadata({
   description:
     "Free EMI calculator to estimate monthly loan EMI, total interest, total payment, and loan cost using loan amount, interest rate, and tenure.",
   path: "/emi-calculator",
+  noindex: true,
 });
 
 const emiFAQs = [

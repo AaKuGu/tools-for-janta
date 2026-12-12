@@ -9,6 +9,7 @@ export const metadata = createPageMetadata({
   description:
     "Free loan calculator for home, car, personal, and education loans. Estimate EMI, total interest, total payment, and loan cost.",
   path: "/loan-calculator",
+  noindex: true,
 });
 
 const loanFAQs = [

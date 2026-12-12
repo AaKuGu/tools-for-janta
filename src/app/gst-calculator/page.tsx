@@ -9,6 +9,7 @@ export const metadata = createPageMetadata({
   description:
     "Free GST calculator to add GST, remove GST from an inclusive amount, and calculate GST amount, CGST and SGST.",
   path: "/gst-calculator",
+  noindex: true,
 });
 
 const gstFAQs = [

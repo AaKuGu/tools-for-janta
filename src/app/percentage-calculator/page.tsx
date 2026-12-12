@@ -9,6 +9,7 @@ export const metadata = createPageMetadata({
   description:
     "Free percentage calculator for finding percentages, percentage increase or decrease, percentage difference, and what percent one number is of another.",
   path: "/percentage-calculator",
+  noindex: true,
 });
 
 const percentageFAQs = [
