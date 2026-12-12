@@ -12,7 +12,7 @@ export default function PrivacyPage() {
     <main>
       <section
         className="
-          bg-[linear-gradient(135deg,#fffdf7_0%,#fff8e7_55%,#f4fbf7_100%)]
+          bg-violet-50
           py-14 sm:py-16
         "
       >
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
 
             <p className="mt-4 leading-8 text-[var(--text-secondary)]">
               Most tools on {siteConfig.name} are designed to work directly in
-              your browser. Values you enter into calculators are generally
+              your browser. Inputs to browser-based tools are generally
               processed locally and are not intentionally sent to our servers
               unless a specific feature clearly requires it.
             </p>
@@ -112,7 +112,7 @@ export default function PrivacyPage() {
             </h2>
 
             <p className="mt-4 leading-8 text-[var(--text-secondary)]">
-              If you contact us through WhatsApp or another communication
+              If you contact us through email or another communication
               method, the information you provide is handled through that
               service and may be subject to its privacy policy.
             </p>
