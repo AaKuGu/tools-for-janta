@@ -4,7 +4,7 @@ import { siteConfig } from "@/lib/site";
 export const metadata = createPageMetadata({
   title: "Terms of Use",
   description:
-    "Read the ToolNull Terms of Use covering our free online calculators, utility tools, acceptable use, accuracy, third-party services, and limitations.",
+    "Read the ToolNull Terms of Use covering our free online creative tools, acceptable use, accuracy, third-party services, and limitations.",
   path: "/terms",
 });
 
@@ -13,7 +13,7 @@ export default function TermsPage() {
     <main>
       <section
         className="
-          bg-[linear-gradient(135deg,#fffdf7_0%,#fff8e7_55%,#f4fbf7_100%)]
+          bg-violet-50
           py-14 sm:py-16
         "
       >
@@ -29,7 +29,7 @@ export default function TermsPage() {
 
             <p className="mt-5 text-lg leading-8 text-[var(--text-secondary)]">
               These terms describe the conditions for using {siteConfig.name}
-              and its calculators, utilities, and website content.
+              and its creative tools, and website content.
             </p>
           </div>
         </div>
@@ -54,7 +54,7 @@ export default function TermsPage() {
             </h2>
 
             <p className="mt-4 leading-8 text-[var(--text-secondary)]">
-              Our calculators and utilities are provided for general
+              Our tools are provided for general
               informational and convenience purposes.
             </p>
 
@@ -71,13 +71,13 @@ export default function TermsPage() {
             </h2>
 
             <p className="mt-4 leading-8 text-[var(--text-secondary)]">
-              We aim to make our calculators accurate and useful, but we do not
+              We aim to make our tools accurate and useful, but we do not
               guarantee that every result will always be complete, error-free,
               or suitable for every situation.
             </p>
 
             <p className="mt-4 leading-8 text-[var(--text-secondary)]">
-              You are responsible for verifying important calculations before
+              You are responsible for verifying important results before
               relying on them for financial, legal, tax, medical, business, or
               other significant decisions.
             </p>
@@ -89,7 +89,7 @@ export default function TermsPage() {
             </h2>
 
             <p className="mt-4 leading-8 text-[var(--text-secondary)]">
-              Information and calculations provided by {siteConfig.name} do not
+              Information and results provided by {siteConfig.name} do not
               constitute financial, legal, tax, medical, investment, or other
               professional advice.
             </p>
@@ -128,7 +128,7 @@ export default function TermsPage() {
             </p>
 
             <p className="mt-4 leading-8 text-[var(--text-secondary)]">
-              You may use the calculators normally through the website, but you
+              You may use the tools normally through the website, but you
               may not copy, republish, sell, or redistribute substantial parts
               of the website without permission where applicable.
             </p>
@@ -158,7 +158,7 @@ export default function TermsPage() {
             <p className="mt-4 leading-8 text-[var(--text-secondary)]">
               To the extent permitted by applicable law, {siteConfig.name} and
               its operator will not be liable for losses or damages resulting
-              from reliance on calculations, website content, service
+              from reliance on tool results, website content, service
               interruptions, or use of the website.
             </p>
           </section>
