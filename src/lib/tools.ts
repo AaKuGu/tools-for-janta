@@ -7,6 +7,7 @@ export type Tool = {
 };
 
 export const tools: Tool[] = [
+  { name: "Text Behind Image Maker", slug: "/text-behind-image", description: "Create layered typography with photos and transparent foregrounds.", category: "Image Tools", isLive: true },
   {
     name: "Percentage Calculator",
     slug: "/percentage-calculator",
