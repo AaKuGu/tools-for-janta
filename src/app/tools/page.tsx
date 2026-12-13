@@ -1,0 +1,4 @@
+import Link from "next/link";
+import { createPageMetadata } from "@/lib/metadata";
+export const metadata=createPageMetadata({title:"Free creator utilities",description:"Simple tools for everyday creator workflows.",path:"/tools"});
+export default function Tools(){return <main className="site-container py-16"><h1 className="text-4xl font-bold">Free creator utilities</h1><p className="mt-4 text-zinc-600">Small, useful tools without unnecessary complexity.</p><Link href="/tools/utm-builder" className="mt-8 block max-w-xl rounded-xl border p-6"><h2 className="text-xl font-bold">UTM link builder</h2><p className="mt-2 text-zinc-600">Create campaign links to measure traffic from social media.</p></Link></main>}
