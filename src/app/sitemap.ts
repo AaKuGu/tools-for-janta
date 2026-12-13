@@ -12,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     }));
 
-  const staticPages = ["/about", "/contact", "/privacy", "/terms"].map(
+  const staticPages = ["/about", "/contact", "/privacy", "/terms", "/logs", "/logs/thumbnail-checklist", "/discover", "/tools", "/tools/utm-builder"].map(
     (path) => ({
       url: `${siteConfig.url}${path}`,
       lastModified: new Date(),
