@@ -4,8 +4,8 @@ export const siteConfig = {
   nameParts: ["Tool", "Null"],
   domain: "www.toolnull.com",
   url: "https://www.toolnull.com",
-  tagline: "Create better. Grow faster.",
+  tagline: "Discover better tools. Create smarter.",
   description:
-    "Browser-based creative tools and resources for YouTube creators.",
+    "Practical tutorials, tool discoveries and free utilities for content creators.",
   contactEmail: "prathamtogupta11@gmail.com",
 };
