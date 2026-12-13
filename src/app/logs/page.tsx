@@ -1,0 +1,4 @@
+import Link from "next/link";
+import { createPageMetadata } from "@/lib/metadata";
+export const metadata=createPageMetadata({title:"Toolnull Logs",description:"Practical creator tutorials and workflows.",path:"/logs"});
+export default function Logs(){return <main className="site-container py-16"><h1 className="text-4xl font-bold">Toolnull Logs</h1><p className="mt-4 text-zinc-600">Practical tips, tutorials and tool discoveries for creators.</p><article className="mt-8 max-w-xl rounded-xl border p-6"><p className="text-sm text-violet-700">Thumbnail design</p><Link className="mt-2 block text-xl font-bold" href="/logs/thumbnail-checklist">A quick checklist for better thumbnails</Link><p className="mt-2 text-zinc-600">Check readability, contrast and composition before publishing.</p></article></main>}
