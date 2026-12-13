@@ -352,7 +352,7 @@ export default function TextBehindImageEditor() {
     const lines = settings.text.split("\n");
     const lineHeight = settings.fontSize * 1.08;
     lines.forEach((line, index) => {
-      context.fillText(line || " ", 0, (index - (lines.length - 1) / 2) * lineHeight);
+      if (!includeSelection) context.fillText(line || " ", 0, (index - (lines.length - 1) / 2) * lineHeight);
     });
 
     context.globalAlpha = 1;
@@ -401,8 +401,9 @@ export default function TextBehindImageEditor() {
 
     context.clearRect(0, 0, canvas.width, canvas.height);
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    drawText(context, text, selected);
+    drawText(context, text);
     if (foregroundRef.current) context.drawImage(foregroundRef.current, 0, 0, canvas.width, canvas.height);
+    if (selected) drawText(context, text, true);
   }, [text, selected, maskReady, dimensions]);
 
   useEffect(() => () => {
