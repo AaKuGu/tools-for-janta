@@ -62,6 +62,7 @@ export default function TextBehindImageEditor() {
   const foregroundRef = useRef<HTMLCanvasElement | null>(null);
   const interactionRef = useRef<Interaction>(null);
   const beforeInteractionRef = useRef<TextSettings | null>(null);
+  const resizeCornerRef = useRef({ x: 1, y: 1 });
   const pointerStartRef = useRef({ x: 0, y: 0, width: 0, fontSize: 0, angle: 0 });
   const jobRef = useRef(0);
   const objectUrlRef = useRef<string | null>(null);
@@ -367,10 +368,15 @@ export default function TextBehindImageEditor() {
       context.fillStyle = "#ffffff";
       context.strokeStyle = "#7c3aed";
       context.lineWidth = 3;
-      context.beginPath();
-      context.arc(settings.width / 2, height / 2, Math.max(12, settings.fontSize * 0.07), 0, Math.PI * 2);
-      context.fill();
-      context.stroke();
+      const handleSize = 14 * context.canvas.width / Math.max(1, context.canvas.getBoundingClientRect().width);
+      for (const sx of [-1, 1]) {
+        for (const sy of [-1, 1]) {
+          const x = sx * settings.width / 2 - handleSize / 2;
+          const y = sy * height / 2 - handleSize / 2;
+          context.fillRect(x, y, handleSize, handleSize);
+          context.strokeRect(x, y, handleSize, handleSize);
+        }
+      }
 
       context.beginPath();
       context.moveTo(0, -height / 2);
@@ -440,15 +446,19 @@ export default function TextBehindImageEditor() {
     const localRotate = rotatePoint(cx + rotateX, cy + rotateY, cx, cy, angle);
     const rotateDistance = Math.hypot(point.x - localRotate.x, point.y - localRotate.y);
 
-    const br = rotatePoint(text.x + text.width, text.y + height, cx, cy, angle);
-    const resizeDistance = Math.hypot(point.x - br.x, point.y - br.y);
+    const corners = [-1, 1].flatMap(x => [-1, 1].map(y => {
+      const p = rotatePoint(cx + x * text.width / 2, cy + y * height / 2, cx, cy, angle);
+      return { x, y, distance: Math.hypot(point.x - p.x, point.y - p.y) };
+    })).sort((a, b) => a.distance - b.distance);
+    const resizeDistance = corners[0].distance;
+    resizeCornerRef.current = corners[0];
 
     const inverse = rotatePoint(point.x, point.y, cx, cy, -angle);
     const inside = inverse.x >= text.x && inverse.x <= text.x + text.width && inverse.y >= text.y && inverse.y <= text.y + height;
 
     if (rotateDistance < Math.max(28, text.fontSize * 0.12)) {
       interactionRef.current = "rotate";
-    } else if (resizeDistance < Math.max(28, text.fontSize * 0.12)) {
+    } else if (resizeDistance < Math.max(28, 20 * dimensions.width / event.currentTarget.getBoundingClientRect().width)) {
       interactionRef.current = "resize";
     } else if (inside) {
       interactionRef.current = "drag";
@@ -485,13 +495,22 @@ export default function TextBehindImageEditor() {
     }
 
     if (interactionRef.current === "resize") {
-      const delta = point.x - start.x;
+      const angle = current.rotation * Math.PI / 180;
+      const dx = point.x - start.x;
+      const dy = point.y - start.y;
+      const localX = dx * Math.cos(angle) + dy * Math.sin(angle);
+      const localY = -dx * Math.sin(angle) + dy * Math.cos(angle);
+      const corner = resizeCornerRef.current;
+      const h = getTextHeight(current);
+      const delta = (localX * corner.x * start.width + localY * corner.y * h) * start.width / (start.width ** 2 + h ** 2);
       const nextWidth = Math.max(dimensions.width * 0.12, Math.min(dimensions.width, start.width + delta));
       const nextFontSize = Math.max(18, Math.min(dimensions.height, start.fontSize * (nextWidth / start.width)));
       updateText({
         ...current,
         width: Math.round(nextWidth),
         fontSize: Math.round(nextFontSize),
+        x: current.x + (current.width - nextWidth) / 2,
+        y: current.y + (h - getTextHeight({...current, fontSize: Math.round(nextFontSize)})) / 2,
       });
       return;
     }
